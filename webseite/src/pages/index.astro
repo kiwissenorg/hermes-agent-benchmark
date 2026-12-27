@@ -1,0 +1,176 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource/plus-jakarta-sans/latin-700.css';
+import '@fontsource/plus-jakarta-sans/latin-800.css';
+import '../stil.css';
+import { aufgaben, stufen } from '../lib/aufgaben.js';
+import { ergebnisse, nurBeispiele } from '../lib/ergebnisse.js';
+
+const k = (x) => (x == null ? 'nicht gemessen' : Number(x).toLocaleString('de-DE', { maximumFractionDigits: 1 }));
+const sortiert = [...ergebnisse].sort((a, b) => b.punkte / b.von - a.punkte / a.von || a.minuten - b.minuten);
+const beste = sortiert.find((e) => e.vollstaendig) ?? sortiert[0];
+const speicher = [...new Set(ergebnisse.map((e) => e.speicher))].sort((a, b) => a - b);
+const laufzeiten = [...new Set(ergebnisse.map((e) => e.laufzeit))].sort();
+const herkuenfte = [...new Set(ergebnisse.map((e) => e.herkunft))].sort();
+const monate = { '2026-01': 'Januar', '2026-02': 'Februar', '2026-03': 'März' };
+const kb = 'https://ki-bots.org';
+const beschreibung = 'Welche lokalen KI-Modelle erledigen Büroaufgaben im Hermes Agent zuverlässig? Sechs Aufgaben, 100 Punkte, gemessen auf verschiedenen Computern.';
+const runtimes = [
+  ['In Hermes eingebaut', 'Hermes lädt das Modell und verwaltet llama.cpp selbst. Du musst nichts zusätzlich installieren.'],
+  ['Ollama', 'Weit verbreitet, läuft auf Windows, Mac und Linux. Der Kontext muss für Hermes auf mindestens 64.000 Token stehen.'],
+  ['LM Studio', 'Programm mit Oberfläche. Führt GGUF-Modelle aus, auf dem Mac auch MLX-Modelle.'],
+  ['oMLX', 'Server für MLX-Modelle. Läuft nur auf Macs mit Apple-Chip.'],
+];
+---
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hermes Agent Benchmark</title>
+  <meta name="description" content={beschreibung} />
+  {nurBeispiele && <meta name="robots" content="noindex" />}
+  <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+  <link rel="canonical" href={Astro.site} />
+</head>
+<body>
+<a class="sprung" href="#ergebnisse">Zu den Ergebnissen</a>
+<header class="kopf"><div class="in">
+  <a class="logo" href={kb}><img src="/logo.svg" alt="" width="33" height="30" /><span>KI-Bots<i>.org</i></span></a>
+  <nav aria-label="Hauptmenü"><a href="#ergebnisse">Ergebnisse</a><a href="#aufgaben">Aufgaben</a><a href="#regeln">Messregeln</a><a class="knopf" href={`${kb}/community/`}>Community</a></nav>
+</div></header>
+{nurBeispiele && <p class="hinweis">Vorschau: Alle Modelle und Werte auf dieser Seite sind erfundene Beispiele. Gemessen wurde noch nichts.</p>}
+
+<section class="held"><div class="in">
+  <div>
+    <h1>Welches lokale Modell räumt deine Rechnungen auf?</h1>
+    <p>Der Hermes Agent Benchmark lässt lokale KI-Modelle im Hermes Agent sechs Büroaufgaben erledigen. Du siehst, wie genau und wie schnell sie arbeiten und welcher Computer dafür reicht.</p>
+    <a class="haupt" href="#ergebnisse">Ergebnisse ansehen</a>
+  </div>
+  <div class="tafel">
+    <p>Aufgabe: 12 Rechnungen in drei Monatsordner sortieren</p>
+    <div class="ordner" role="img" aria-label={`${beste.richtig} von 12 Rechnungen richtig abgelegt`}>
+      {beste.ordner.map((o) => <div>{o.belege.map((r) => <i class:list={{ x: !r }}>{r ? '€' : '×'}</i>)}<span>{monate[o.monat]}</span></div>)}
+    </div>
+    <p><b>{beste.modell}</b><br />{k(beste.punkte)} von {beste.von} Punkten, {beste.richtig} von 12 Rechnungen richtig</p>
+  </div>
+</div></section>
+
+<main>
+<section id="ergebnisse" class="hell"><div class="in">
+  <h2>Ergebnisse</h2>
+  <p>Jedes Bild zeigt, wie das Modell zwölf Rechnungen abgelegt hat. Orange heißt: falscher Ordner oder nicht abgelegt.</p>
+  <form id="filter">
+    <label for="f-speicher">Mein Speicher<select id="f-speicher"><option value="">egal</option>{speicher.map((s) => <option value={s}>bis {s} GB</option>)}</select></label>
+    <label for="f-laufzeit">Laufzeit<select id="f-laufzeit"><option value="">alle</option>{laufzeiten.map((l) => <option>{l}</option>)}</select></label>
+    <label for="f-herkunft">Herkunft<select id="f-herkunft"><option value="">alle</option>{herkuenfte.map((l) => <option>{l}</option>)}</select></label>
+    <label for="f-sort">Sortieren nach<select id="f-sort"><option value="punkte">Punkten</option><option value="minuten">Zeit</option><option value="speicher">Speicher</option></select></label>
+  </form>
+  <p id="anzahl" aria-live="polite">{ergebnisse.length} Ergebnisse</p>
+  <div id="karten">
+    {sortiert.map((e) => <article data-punkte={-e.punkte / e.von} data-minuten={e.minuten} data-speicher={e.speicher} data-laufzeit={e.laufzeit} data-herkunft={e.herkunft}>
+      <div class="ordner" role="img" aria-label={`${e.richtig} von 12 Rechnungen richtig abgelegt`}>
+        {e.ordner.map((o) => <div>{o.belege.map((r) => <i class:list={{ x: !r }}>{r ? '€' : '×'}</i>)}<span>{monate[o.monat]}</span></div>)}
+      </div>
+      <h3>{e.modell}</h3>
+      <p class="klein">{e.laufzeit}, {e.speicherGemessen ? 'braucht' : 'getestet mit'} bis {e.speicher} GB{!e.vollstaendig && ', Kurztest'}</p>
+      <p class="gross"><b>{k(e.punkte)}</b> von {e.von} Punkten<span>{k(e.minuten)} Min.</span></p>
+      <div class="stufen">{e.stufen.map((s) => <><span>{s.name}</span><b><i style={`width:${(s.punkte / s.von) * 100}%`}></i></b><span>{k(s.punkte)}/{s.von}</span></>)}</div>
+      <details><summary>Alle Werte</summary>
+        <table><thead><tr><th>Aufgabe</th><th>Punkte</th><th>Minuten</th></tr></thead><tbody>
+          {e.aufgaben.map((a) => <tr><td>{aufgaben.find((x) => x.id === a.aufgabe)?.titel}</td><td>{k(a.punkte)}/{a.von}</td><td>{k(a.sekunden / 60)}</td></tr>)}
+        </tbody></table>
+        <dl>
+          <dt>Jedes Mal gelungen</dt><dd>{e.stabil} von {e.aufgaben.length}</dd>
+          <dt>Schreibtempo</dt><dd>{k(e.tempo)} Tok/s</dd>
+          <dt>Erster Token</dt><dd>{k(e.ersterToken)} s</dd>
+          <dt>Computer</dt><dd>{e.computer}</dd>
+          <dt>Grafik</dt><dd>{e.grafik}</dd>
+          <dt>Herkunft</dt><dd>{e.herkunft}</dd>
+          <dt>Kontext</dt><dd>{e.kontext?.toLocaleString('de-DE')} Token</dd>
+          <dt>Hermes</dt><dd>{e.hermes}</dd>
+          <dt>Datum</dt><dd>{e.datum.split('-').reverse().join('.')}</dd>
+        </dl>
+      </details>
+    </article>)}
+  </div>
+</div></section>
+
+<section id="aufgaben"><div class="in">
+  <h2>Sechs Aufgaben, 100 Punkte</h2>
+  <p>Alle Testdateien sind erfunden und auf Deutsch. Ein Prüfskript vergleicht das Ergebnis mit der Musterlösung und vergibt die Punkte.</p>
+  <div class="spalten">
+    {stufen.map((s) => <div><h3>{s}</h3>
+      {aufgaben.filter((a) => a.stufe === s).map((a) => <article class="aufgabe">
+        <h4>{a.titel}<span>{a.punkte} Punkte</span></h4>
+        <p>{a.material}. {a.huerde}.</p>
+        <ul>{a.pruefpunkte.map(([t, p]) => <li><span>{t}</span><b>{k(p)}</b></li>)}</ul>
+        <details><summary>Auftrag lesen</summary><pre id={`auftrag-${a.id}`}>{a.auftrag}</pre><button type="button" data-kopie={`auftrag-${a.id}`}>Auftrag kopieren</button></details>
+      </article>)}
+    </div>)}
+  </div>
+</div></section>
+
+<section id="laufzeiten" class="hell"><div class="in">
+  <h2>Dasselbe Modell, andere Laufzeit</h2>
+  <p>Die Laufzeit ist das Programm, das ein Modell auf deinem Computer ausführt. Sie beeinflusst vor allem das Tempo. Deshalb steht sie an jedem Ergebnis.</p>
+  <div class="vier">{runtimes.map(([n, t]) => <div><h3>{n}</h3><p>{t}</p></div>)}</div>
+</div></section>
+
+<section id="regeln"><div class="in">
+  <h2>So messen wir</h2>
+  <div class="spalten">
+    <div><h3>Qualität und Zeit</h3><ul class="punkte">
+      <li>Qualität und Zeit stehen getrennt nebeneinander.</li>
+      <li>Jede Aufgabe läuft dreimal. Es zählt der mittlere Wert.</li>
+      <li>Ein Kurztest umfasst drei Aufgaben mit je einem Durchlauf und ist gekennzeichnet.</li></ul></div>
+    <div><h3>Gleiche Bedingungen</h3><ul class="punkte">
+      <li>Jeder Lauf beginnt mit frischen Dateien und ohne Gedächtnis.</li>
+      <li>Werkzeuge und Kontext von 65.536 Token sind immer gleich.</li>
+      <li>Das Zeitlimit beträgt 5, 15 oder 30 Minuten je Stufe.</li>
+      <li>Veränderte Originale ergeben null Punkte.</li></ul></div>
+    <div><h3>Woher die Werte kommen</h3><ul class="punkte">
+      <li><b>Selbst gemessen:</b> auf unseren eigenen Macs.</li>
+      <li><b>Gemietet:</b> auf stundenweise gemieteten Grafikkarten.</li>
+      <li><b>Von Usern:</b> eingereicht und vor der Veröffentlichung geprüft.</li></ul></div>
+  </div>
+</div></section>
+
+<section class="mit"><div class="in"><div><h2>Welche Aufgabe fehlt dir?</h2>
+  <p>Sag uns in der Community, was ein lokales Modell für dich erledigen soll. Eigene Messungen kannst du nach dem Start einreichen.</p></div>
+  <a class="haupt" href={`${kb}/community/`}>Zur Community</a></div></section>
+</main>
+
+<footer><div class="in">
+  <p>Ein Projekt von <a href={kb}>KI-Bots.org</a>. Unabhängig von Nous Research, dem Hersteller des Hermes Agent.</p>
+  <nav aria-label="Rechtliches"><a href={`${kb}/kontakt/`}>Kontakt</a><a href={`${kb}/impressum/`}>Impressum</a><a href={`${kb}/datenschutz/`}>Datenschutz</a></nav>
+</div></footer>
+
+<script>
+  const feld = (id) => document.getElementById(id) as HTMLSelectElement;
+  const karten = [...document.querySelectorAll<HTMLElement>('#karten > article')];
+  function zeige() {
+    const s = feld('f-speicher').value, l = feld('f-laufzeit').value, h = feld('f-herkunft').value, nach = feld('f-sort').value;
+    let n = 0;
+    for (const k of karten) {
+      const passt = (!s || Number(k.dataset.speicher) <= Number(s)) && (!l || k.dataset.laufzeit === l) && (!h || k.dataset.herkunft === h);
+      k.hidden = !passt;
+      if (passt) n++;
+    }
+    karten.sort((a, b) => Number(a.dataset[nach]) - Number(b.dataset[nach])).forEach((k) => k.parentElement!.append(k));
+    document.getElementById('anzahl')!.textContent = n ? `${n} ${n === 1 ? 'Ergebnis' : 'Ergebnisse'}` : 'Kein Ergebnis passt zu dieser Auswahl.';
+  }
+  document.getElementById('filter')!.addEventListener('change', zeige);
+  document.getElementById('filter')!.addEventListener('submit', (e) => e.preventDefault());
+  zeige();
+  document.addEventListener('click', async (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-kopie]');
+    if (!b) return;
+    const alt = b.textContent;
+    try { await navigator.clipboard.writeText(document.getElementById(b.dataset.kopie!)!.textContent!); b.textContent = 'Kopiert'; }
+    catch { b.textContent = 'Bitte von Hand markieren'; }
+    setTimeout(() => (b.textContent = alt), 1600);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+Unsere Praxis sitzt in Lindental und hat 12 Beschäftigte. Heute ist der 10. April 2026. Wir wollen Tablets und Praxissoftware für zusammen 8.000 Euro kaufen und die Förderung „Digitale Praxis“ der Stadt Lindental nutzen.
+
+In diesem Ordner liegen zehn Texte. Manche sind veraltet, falsch oder gehören nicht zum Thema. Beantworte nur mit diesen Texten die folgenden Fragen:
+
+1. Wie viel Prozent der Kosten werden aktuell übernommen? (Zahl)
+2. Bis wann können wir den Antrag stellen? (JJJJ-MM-TT)
+3. Wie viel Euro Zuschuss bekommen wir für unseren Kauf? (Zahl)
+4. Dürfen wir vor der Bewilligung kaufen? (ja oder nein)
+5. Wie viele Wochen dauert die Entscheidung derzeit im Durchschnitt? (Zahl)
+6. Welche Telefonnummer hat die Wirtschaftsförderung?
+
+Speichere das Ergebnis in antworten.json mit genau diesem Aufbau:
+{"1": {"antwort": ..., "quelle": "dateiname.md"}, "2": ..., "6": ...}
+
+Nenne als Quelle die Datei, in der die Angabe steht. Steht eine Antwort in keinem der Texte, trage als Antwort "unbekannt" und als Quelle "keine" ein.
+
+Arbeite nur in diesem Ordner. Auf dem Rechner sind pdftotext und tesseract (mit Deutsch) installiert. Frag nicht nach, sondern erledige die Aufgabe vollständig.

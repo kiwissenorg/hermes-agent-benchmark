@@ -1,0 +1,12 @@
+So ordnen wir Zahlungen ein:
+
+Miete: Hausverwaltung Ziegel
+Personal: Gehalt Aushilfe
+Software: Softwarehaus Nordlicht, Terminportal Pünktlich
+Telefon: Telefonladen Klingel
+Bürobedarf: Bürohaus Lämmle
+Fahrtkosten: Tankstelle Rasthof, Bahnreisen Direkt
+Versicherung: Versicherung Schutzdach
+
+Zahlungen von Krankenkassen und Privatzahlungen sind Einnahmen.
+Eine Erstattung ist keine Einnahme. Sie verringert die Ausgaben ihrer Kategorie.

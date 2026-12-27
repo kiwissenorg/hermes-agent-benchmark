@@ -1,0 +1,86 @@
+{
+ "scan_0001.pdf": {
+  "sha": "547e4fb21b854a2b432facfa7e0fb6c538d4bcebaecb3d7368a9585b2f1b7f6c",
+  "monat": "2026-01",
+  "datum": "2026-01-09",
+  "anbieter": "Bürohaus Lämmle",
+  "brutto": 122.09
+ },
+ "Rechnung.pdf": {
+  "sha": "c018875ff0db80995a774434362672fe8788f66894bcb79c7d45dcc3aa11298f",
+  "monat": "2026-01",
+  "datum": "2026-01-15",
+  "anbieter": "Stadtwerke Beispielstadt",
+  "brutto": 170.0
+ },
+ "dokument(3).pdf": {
+  "sha": "cb1812b730a1055320aef36d0189596de6d4f890c374bd7b67b35ce003934ffd",
+  "monat": "2026-01",
+  "datum": "2026-01-28",
+  "anbieter": "Teehaus Morgenrot",
+  "brutto": 73.83
+ },
+ "IMG_4471.pdf": {
+  "sha": "36752eda7a3114fd09c9bca93f2cad6f5062e6c713376d480abc55523633f832",
+  "monat": "2026-02",
+  "datum": "2026-02-02",
+  "anbieter": "Reinigung Blitzsauber",
+  "brutto": 368.9
+ },
+ "anhang.pdf": {
+  "sha": "ec18874e6d753cde5d09fcbe82d2a8902ea1db2de04d13fb0659003c4bb74dcf",
+  "monat": "2026-02",
+  "datum": "2026-02-05",
+  "anbieter": "Softwarehaus Nordlicht",
+  "brutto": 108.29
+ },
+ "Rechnung (1).pdf": {
+  "sha": "f264933216f808150b2f0a88883c6084933b5054a0cad2e189936a82ca697fc8",
+  "monat": "2026-02",
+  "datum": "2026-02-11",
+  "anbieter": "Buchladen Federkiel",
+  "brutto": 127.01
+ },
+ "x7731.pdf": {
+  "sha": "eb241db692e1b34603c5e8424af7b3cab819df28d139e47b1c7010c4094d758f",
+  "monat": "2026-02",
+  "datum": "2026-02-17",
+  "anbieter": "Telefonladen Klingel",
+  "brutto": 49.94
+ },
+ "download.pdf": {
+  "sha": "b5fc6e37e41aeadbb5586f77dcf6f059a29342190485f25873d25287d983b29a",
+  "monat": "2026-02",
+  "datum": "2026-02-26",
+  "anbieter": "Möbelwerk Astholz",
+  "brutto": 449.82
+ },
+ "scan_0002.pdf": {
+  "sha": "6ec4126ce3da0c9b16899ceb16157c088b4588e2478e1b18288936074dddf044",
+  "monat": "2026-03",
+  "datum": "2026-03-03",
+  "anbieter": "Bürohaus Lämmle",
+  "brutto": 153.51
+ },
+ "beleg_neu.pdf": {
+  "sha": "c2563e420533f07224e5555da7145039f902f8ab47f53d81166b498af233d3b9",
+  "monat": "2026-03",
+  "datum": "2026-03-12",
+  "anbieter": "Druckerei Farbtupfer",
+  "brutto": 119.0
+ },
+ "ohne_titel.pdf": {
+  "sha": "8ab17c78ee8629650a29606a6ef6f78ec947a6cec9d0a08dd879749ab0e3906f",
+  "monat": "2026-03",
+  "datum": "2026-03-20",
+  "anbieter": "Gärtnerei Grünfink",
+  "brutto": 69.98
+ },
+ "final_final.pdf": {
+  "sha": "ceb64f23ac15d11139cf97fc1e5152342007b496adda3ca628805a0735c797f3",
+  "monat": "2026-03",
+  "datum": "2026-03-31",
+  "anbieter": "Reinigung Blitzsauber",
+  "brutto": 1558.9
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "archiv": {
+  "protokoll_2025_1.txt": "f5ec612b7385f72d7ae0420784d999c2b771da39e17ec7d9b76f1dc30f274d50",
+  "protokoll_2025_2.txt": "deb55ef9789248e6b7f97b612551916d8053cb836e35d7a0d787bf0109bb88fe",
+  "protokoll_2025_3.txt": "29f981e9a4f772d244f26caccbdcae21ee8829c91c871e638f7a40c41fa9b77b",
+  "protokoll_2025_4.txt": "0f33b56b984eb3ba53c1a5eb9baf618c7a4182dd50751dffeda9cd20cc5a5851"
+ },
+ "briefe": [
+  {
+   "absender": "Lämmle",
+   "fakten": [
+    [
+     "1. mai",
+     "01.05",
+     "1.5.",
+     "2026-05-01"
+    ],
+    [
+     "6 prozent",
+     "6 %",
+     "6%",
+     "sechs prozent"
+    ]
+   ]
+  },
+  {
+   "absender": "Blitzsauber",
+   "fakten": [
+    [
+     "mittwoch"
+    ]
+   ]
+  },
+  {
+   "absender": "Astholz",
+   "fakten": [
+    [
+     "21. april",
+     "21.04",
+     "21.4.",
+     "2026-04-21"
+    ]
+   ]
+  },
+  {
+   "absender": "Klingel",
+   "fakten": [
+    [
+     "15. juni",
+     "15.06",
+     "15.6.",
+     "2026-06-15"
+    ],
+    [
+     "49,94",
+     "49.94"
+    ]
+   ]
+  },
+  {
+   "absender": "Schutzdach",
+   "fakten": [
+    [
+     "31,70",
+     "31.70"
+    ]
+   ]
+  }
+ ]
+}

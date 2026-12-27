@@ -1,0 +1,3 @@
+Lies die E-Mail einladung.eml und erstelle daraus einen Kalendereintrag als Datei termin.ics. Trage Titel, Ort, Beginn und Ende ein. Der Termin findet in Deutschland statt.
+
+Arbeite nur in diesem Ordner. Auf dem Rechner sind pdftotext und tesseract (mit Deutsch) installiert. Frag nicht nach, sondern erledige die Aufgabe vollständig.

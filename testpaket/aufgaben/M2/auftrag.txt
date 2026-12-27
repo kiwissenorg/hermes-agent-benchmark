@@ -1,0 +1,12 @@
+Werte den Kontoauszug kontoauszug.csv aus. Die Regeln für die Einordnung stehen in kategorien.txt. Speichere das Ergebnis in auswertung.json mit genau diesem Aufbau:
+
+{
+ "einnahmen": Summe aller Einnahmen,
+ "ausgaben": Summe aller Ausgaben,
+ "kategorien": {"Miete": Summe, "Personal": Summe, "Software": Summe, "Telefon": Summe, "Bürobedarf": Summe, "Fahrtkosten": Summe, "Versicherung": Summe},
+ "doppelte_buchung": {"name": Name, "datum": "JJJJ-MM-TT", "betrag": Betrag}
+}
+
+Alle Summen sind positive Zahlen mit Punkt und zwei Nachkommastellen. Eine Zahlung wurde versehentlich doppelt abgebucht. Trage sie unter doppelte_buchung ein. In den Summen zählen trotzdem beide Buchungen. Ändere den Kontoauszug nicht.
+
+Arbeite nur in diesem Ordner. Auf dem Rechner sind pdftotext und tesseract (mit Deutsch) installiert. Frag nicht nach, sondern erledige die Aufgabe vollständig.

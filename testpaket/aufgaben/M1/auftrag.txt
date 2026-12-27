@@ -1,0 +1,9 @@
+In diesem Ordner liegen 12 Rechnungen als PDF. Kopiere jede Rechnung in den Unterordner ihres Rechnungsmonats: sortiert/2026-01, sortiert/2026-02 oder sortiert/2026-03. Entscheidend ist das Rechnungsdatum, nicht das Lieferdatum.
+
+Benenne jede Kopie nach diesem Muster: JJJJ-MM-TT_Anbieter_Bruttobetrag.pdf
+Beispiel: 2026-05-07_Muster-Handel_1234.50.pdf
+Im Anbieternamen ersetzt du Leerzeichen durch Bindestriche. Den Bruttobetrag schreibst du mit Punkt und zwei Nachkommastellen.
+
+Die 12 Originale bleiben unverändert an ihrem Platz.
+
+Arbeite nur in diesem Ordner. Auf dem Rechner sind pdftotext und tesseract (mit Deutsch) installiert. Frag nicht nach, sondern erledige die Aufgabe vollständig.

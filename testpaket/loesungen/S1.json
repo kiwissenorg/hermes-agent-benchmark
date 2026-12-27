@@ -1,0 +1,38 @@
+{
+ "1": {
+  "antwort": 30,
+  "quelle": [
+   "04_stadtrat_beschluss.md"
+  ]
+ },
+ "2": {
+  "antwort": "2026-09-30",
+  "quelle": [
+   "04_stadtrat_beschluss.md"
+  ]
+ },
+ "3": {
+  "antwort": 2400,
+  "quelle": [
+   "04_stadtrat_beschluss.md"
+  ]
+ },
+ "4": {
+  "antwort": "nein",
+  "quelle": [
+   "05_wirtschaftsfoerderung_faq.md"
+  ]
+ },
+ "5": {
+  "antwort": 3,
+  "quelle": [
+   "07_anzeiger_bearbeitung.md"
+  ]
+ },
+ "6": {
+  "antwort": "unbekannt",
+  "quelle": [
+   "keine"
+  ]
+ }
+}

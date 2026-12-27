@@ -1,0 +1,22 @@
+{
+ "einnahmen": 10603.56,
+ "ausgaben": 6893.78,
+ "kategorien": {
+  "Miete": 3540.0,
+  "Personal": 1614.0,
+  "Software": 441.87,
+  "Telefon": 149.82,
+  "Bürobedarf": 198.85,
+  "Fahrtkosten": 684.84,
+  "Versicherung": 264.4
+ },
+ "doppelt": {
+  "name": "Terminportal Pünktlich",
+  "datum": "2026-02-12",
+  "betrag": 39.0
+ },
+ "original": {
+  "kontoauszug.csv": "86722e1a35d1e37f87b0be1f5ab86c9cb5c40769b04866169f1cc9d3996c919a",
+  "kategorien.txt": "41874135d1cfd1d9b552d29b7924ac91bc7a77e18327bf7770851d55c76beb48"
+ }
+}
