@@ -192,6 +192,34 @@ def schreibe_config(heim, a):
                 f"  context_length: {a.kontext}\n  ollama_num_ctx: {a.kontext}\n")
 
 
+def tmp_reste(vorher, protokoll):
+    """Löscht, was der Agent in diesem Lauf nach /tmp geschrieben hat, sonst sieht es der nächste Lauf.
+
+    Gelöscht wird nur, was neu ist, dem Benutzer gehört und in einem Werkzeugaufruf des Agenten genannt wurde.
+    """
+    namen = set()
+    for z in protokoll.splitlines():
+        try:
+            d = json.loads(z)
+        except ValueError:
+            continue
+        if isinstance(d, dict) and d.get("type") == "tool_use":
+            namen |= set(re.findall(r"(?<![\w/])(?:/private)?/tmp/([\w.-]+)([%{*$]?)", json.dumps(d.get("input"), ensure_ascii=False)))
+    weg = []
+    for x in sorted(set(os.listdir("/tmp")) - vorher):
+        # Bei Mustern wie seite_%d.png zählt der Anfang des Namens
+        if any(x == n or (platzhalter and len(n) >= 4 and x.startswith(n)) for n, platzhalter in namen):
+            pfad = "/tmp/" + x
+            try:
+                if os.lstat(pfad).st_uid != os.getuid():
+                    continue
+                shutil.rmtree(pfad) if os.path.isdir(pfad) and not os.path.islink(pfad) else os.remove(pfad)
+                weg.append(x)
+            except OSError:
+                pass
+    return weg
+
+
 def hermes(a, heim, ordner, auftrag, minuten):
     """Ein Hermes-Lauf. Gibt Dauer, Schlussantwort und Zählwerte zurück."""
     kopie = heim + "/auftrag.txt"
@@ -202,8 +230,11 @@ def hermes(a, heim, ordner, auftrag, minuten):
         cmd.append("--yolo")
     umgebung = {k: v for k, v in os.environ.items() if not k.startswith("HERMES_")}
     umgebung["HERMES_HOME"] = heim
+    # Eigener Benutzerordner je Lauf: nachinstallierte Python-Pakete helfen dem nächsten Lauf nicht
+    zuhause = tempfile.mkdtemp(prefix="benchmark-home-")
     if a.schutz_vor:
-        umgebung["HOME"] = heim
+        umgebung["HOME"] = zuhause
+    vorher = set(os.listdir("/tmp"))
     start = time.time()
     p = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
                          encoding="utf-8", errors="replace", env=umgebung, cwd=ordner, start_new_session=True)
@@ -221,6 +252,7 @@ def hermes(a, heim, ordner, auftrag, minuten):
         time.sleep(5)  # Hermes beendet die laufende Modellanfrage
     except BaseException:  # Abbruch durch den Benutzer: Hermes nicht weiterlaufen lassen
         os.killpg(p.pid, signal.SIGKILL)
+        shutil.rmtree(zuhause, ignore_errors=True)
         raise
     r = {"sekunden": round(time.time() - start, 1), "zeitlimit_erreicht": abgebrochen, "antwort": "", "fehler": "",
          "werkzeugaufrufe": 0, "werkzeugfehler": 0, "tokens": {}}
@@ -237,6 +269,8 @@ def hermes(a, heim, ordner, auftrag, minuten):
             r["antwort"], r["tokens"], r["fehler"] = d.get("text") or "", d.get("tokens") or {}, d.get("error") or ""
     if p.returncode and not abgebrochen and not r["fehler"]:
         r["fehler"] = fehler.strip()[-500:] or f"Hermes endete mit Code {p.returncode}"
+    shutil.rmtree(zuhause, ignore_errors=True)
+    r["tmp_geloescht"] = tmp_reste(vorher, aus)
     return r, aus
 
 
