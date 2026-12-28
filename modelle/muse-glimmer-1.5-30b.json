@@ -1,0 +1,13 @@
+{
+ "name": "Muse Glimmer 1.5 30B",
+ "testname": "muse-glimmer-1.5:30b",
+ "hersteller": "Meta",
+ "erschienen": "2026-12-18",
+ "lizenz": "Apache 2.0",
+ "parameter_mrd": 29.6,
+ "aktive_parameter_mrd": 29.6,
+ "download_gb": 19,
+ "max_kontext": 1048576,
+ "bilder": true,
+ "link": "https://ollama.com/library/muse-glimmer-1.5"
+}

@@ -1,0 +1,13 @@
+{
+ "name": "Qwen4 35B",
+ "testname": "qwen4:35b-a3b",
+ "hersteller": "Alibaba",
+ "erschienen": "2026-12-04",
+ "lizenz": "Apache 2.0",
+ "parameter_mrd": 35,
+ "aktive_parameter_mrd": 3,
+ "download_gb": 37,
+ "max_kontext": 1048576,
+ "bilder": true,
+ "link": "https://ollama.com/library/qwen4"
+}

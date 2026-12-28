@@ -1,0 +1,13 @@
+{
+ "name": "Ornith 1.5 35B",
+ "testname": "ornith-1.5:35b",
+ "hersteller": "Ornith AI",
+ "erschienen": "2026-08-18",
+ "lizenz": "MIT",
+ "parameter_mrd": 35,
+ "aktive_parameter_mrd": 3,
+ "download_gb": 23,
+ "max_kontext": 262144,
+ "bilder": true,
+ "link": "https://ollama.com/library/ornith-1.5"
+}

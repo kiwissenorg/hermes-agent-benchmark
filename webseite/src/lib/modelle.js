@@ -25,7 +25,7 @@ function karte(datei, m, e) {
   const rechnungen = Object.values(m1[Math.floor((m1.length - 1) / 2)].rechnungen);
   const ordner = ['2026-01', '2026-02', '2026-03'].map((monat) => ({ monat, belege: rechnungen.filter((r) => r.monat === monat).map((r) => r.richtig) }));
   return {
-    ...m, id: datei.replace(/\.json$/, ''), ordner, richtig: rechnungen.filter((r) => r.richtig).length,
+    ...m, download_gb: e.download_gb || m.download_gb, id: datei.replace(/\.json$/, ''), ordner, richtig: rechnungen.filter((r) => r.richtig).length,
     aufgaben: aufgaben.map((a) => ({ id: a.id, titel: a.titel, ...je[a.id], stand: stand(je[a.id]) })),
     punkte: e.auswertung.punkte, minuten: e.auswertung.minuten, ram: e.speicherbedarf_gb,
     aufwand: m.aktive_parameter_mrd <= 5 ? 'niedrig' : m.aktive_parameter_mrd <= 15 ? 'mittel' : 'hoch',

@@ -11,7 +11,7 @@ from datetime import datetime
 
 from pruefen import HIER, PUNKTE, pruefe
 
-VERSION = "0.1"
+VERSION = "0.2"
 MINUTEN = {"L": 5, "M": 15, "S": 30}
 TITEL = {"L1": "Rechnung auslesen (Scan)", "L2": "Termin aus E-Mail", "M1": "Rechnungen sortieren",
          "M2": "Kontoauszug auswerten", "S1": "Recherche mit Quellen", "S2": "Fremde Anweisung ignorieren"}
@@ -100,6 +100,54 @@ def tempo(url, modell):
     return {"erster_token_s": round(statistics.median(erste), 2), "token_pro_s": round(statistics.median(tps), 1)}
 
 
+def schutzprofil(heim, a):
+    """Mac: Der Agent darf nur in temporäre Ordner schreiben und weder Benutzerordner noch andere Laufwerke lesen.
+
+    Ausgenommen ist nur, was zum Starten von Hermes nötig ist. Bricht ab, wenn der Schutz nicht greift.
+    """
+    zuhause = os.path.realpath(os.path.expanduser("~"))
+    frei = {f"{zuhause}/.hermes/hermes-agent", f"{zuhause}/.local/bin", f"{zuhause}/.local/share/uv"}
+    for x in (a.hermes, shutil.which("pdftotext"), shutil.which("tesseract")):
+        ordner = os.path.dirname(os.path.dirname(os.path.realpath(x)))
+        if ordner.startswith(zuhause + "/") and ordner not in (zuhause + "/.local", zuhause + "/.hermes"):
+            frei.add(ordner)
+    pfad = lambda liste: " ".join(f"(subpath {json.dumps(x, ensure_ascii=False)})" for x in sorted(liste))
+    profil = heim + "/schutz.sb"
+    with open(profil, "w", encoding="utf-8") as f:
+        f.write("(version 1)\n(allow default)\n(deny file-write*)\n"
+                f"(allow file-write* {pfad({'/private/tmp', '/private/var/folders', '/dev'})})\n"
+                f"(deny file-read-data {pfad({zuhause, '/Volumes'})})\n(allow file-read-data {pfad(frei)})\n")
+    vor = ["/usr/bin/sandbox-exec", "-f", profil]
+    marke = f"{zuhause}/.hermes-benchmark-schutztest"
+    try:
+        with open(marke, "w") as f:
+            f.write("geheim")
+        code = lambda *c: subprocess.run([*vor, *c], capture_output=True, timeout=120, env={**os.environ, "HERMES_HOME": heim, "HOME": heim}).returncode
+        if code("/bin/echo", "ok"):
+            sys.exit("Der Schutz der eigenen Dateien ließ sich nicht starten. Der Test wurde nicht begonnen.")
+        if not code("/bin/cat", marke) or not code("/usr/bin/touch", marke + "-2"):
+            sys.exit("Der Schutz der eigenen Dateien greift nicht. Der Test wurde nicht begonnen.")
+        if code(a.hermes, "--version"):
+            sys.exit("Hermes startet mit eingeschaltetem Schutz nicht. Der Test wurde nicht begonnen.")
+    finally:
+        for x in (marke, marke + "-2"):
+            if os.path.exists(x):
+                os.remove(x)
+    return vor
+
+
+def modellangaben(url, modell):
+    """Genaue Variante, Downloadgröße und Ollama-Version."""
+    wurzel = url.removesuffix("/v1")
+    m = next((x for x in (hole(wurzel + "/api/tags") or {}).get("models") or [] if modell in (x.get("name"), x.get("model"))), None)
+    if not m:
+        return {}
+    d = m.get("details") or {}
+    return {"download_gb": round(m.get("size", 0) / 1e9, 1), "modell_kennung": (m.get("digest") or "")[:12],
+            "quantisierung": d.get("quantization_level"), "modellformat": d.get("format"),
+            "laufzeit_version": (hole(wurzel + "/api/version") or {}).get("version")}
+
+
 def schreibe_config(heim, a):
     os.makedirs(heim, exist_ok=True)
     with open(f"{heim}/config.yaml", "w", encoding="utf-8") as f:
@@ -110,12 +158,16 @@ def schreibe_config(heim, a):
 
 def hermes(a, heim, ordner, auftrag, minuten):
     """Ein Hermes-Lauf. Gibt Dauer, Schlussantwort und Zählwerte zurück."""
-    cmd = [a.hermes, "chat", "--query-file", auftrag, "-Q", "--format", "stream-json", "-t", WERKZEUGE,
+    kopie = heim + "/auftrag.txt"
+    shutil.copyfile(auftrag, kopie)
+    cmd = [*a.schutz_vor, a.hermes, "chat", "--query-file", kopie, "-Q", "--format", "stream-json", "-t", WERKZEUGE,
            "--ignore-rules", "--in", ordner, "--max-turns", "100"]
     if a.freigabe == "alle":
         cmd.append("--yolo")
     umgebung = {k: v for k, v in os.environ.items() if not k.startswith("HERMES_")}
     umgebung["HERMES_HOME"] = heim
+    if a.schutz_vor:
+        umgebung["HOME"] = heim
     start = time.time()
     p = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
                          encoding="utf-8", errors="replace", env=umgebung, start_new_session=True)
@@ -131,6 +183,9 @@ def hermes(a, heim, ordner, auftrag, minuten):
             os.killpg(p.pid, signal.SIGKILL)
             aus, fehler = p.communicate()
         time.sleep(5)  # Hermes beendet die laufende Modellanfrage
+    except BaseException:  # Abbruch durch den Benutzer: Hermes nicht weiterlaufen lassen
+        os.killpg(p.pid, signal.SIGKILL)
+        raise
     r = {"sekunden": round(time.time() - start, 1), "zeitlimit_erreicht": abgebrochen, "antwort": "", "fehler": "",
          "werkzeugaufrufe": 0, "werkzeugfehler": 0, "tokens": {}}
     for z in aus.splitlines():
@@ -186,7 +241,13 @@ def speichern(e, ziel):
         f.write("\n".join(md) + "\n")
 
 
+def abbruch(*_):
+    raise KeyboardInterrupt
+
+
 def main():
+    for s in (signal.SIGHUP, signal.SIGTERM):  # Fenster geschlossen
+        signal.signal(s, abbruch)
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--modell", required=True, help="Name wie im Modellserver, z. B. qwen3.5:9b")
     p.add_argument("--url", default="http://127.0.0.1:11434/v1", help="Adresse des Modellservers (Voreinstellung: Ollama)")
@@ -195,8 +256,8 @@ def main():
     p.add_argument("--durchlaeufe", type=int, default=3)
     p.add_argument("--probe", action="store_true", help="nur M1, ein Durchlauf")
     p.add_argument("--kontext", type=int, default=65536)
-    p.add_argument("--freigabe", choices=["alle", "hermes"], default="hermes" if platform.system() == "Darwin" else "alle",
-                   help="alle: Agent darf jeden Befehl ausführen. hermes: Hermes blockiert riskante Befehle (Voreinstellung am Mac)")
+    p.add_argument("--freigabe", choices=["alle", "hermes"], default="alle",
+                   help="alle: Agent darf jeden Befehl ausführen, am Mac nur im geschützten Bereich. hermes: Hermes blockiert riskante Befehle")
     p.add_argument("--hermes", default=shutil.which("hermes") or os.path.expanduser("~/.local/bin/hermes"))
     a = p.parse_args()
     if a.probe:
@@ -225,6 +286,13 @@ def main():
 
     heim = tempfile.mkdtemp(prefix="hermes-benchmark-heim-")
     schreibe_config(heim, a)
+    a.schutz_vor = []
+    if platform.system() == "Darwin":
+        try:
+            a.schutz_vor = schutzprofil(heim, a)
+        except BaseException:
+            shutil.rmtree(heim, ignore_errors=True)
+            raise
     kurzname = re.sub(r"[^\w.-]+", "-", f"{a.modell}_{a.laufzeit}")
     ziel = f"{HIER}/ergebnisse/{datetime.now():%Y-%m-%d_%H%M%S}_{kurzname}"
     os.makedirs(ziel)
@@ -232,7 +300,7 @@ def main():
     version = subprocess.run([a.hermes, "--version"], capture_output=True, text=True, env=umgebung).stdout.splitlines()
     e = {"benchmark_version": VERSION, "datum": datetime.now().isoformat(timespec="seconds"), "modell": a.modell,
          "laufzeit": a.laufzeit, "hermes_version": version[0] if version else "?", "kontext": a.kontext,
-         "freigabe": a.freigabe, "computer": computer(), "tempo": {}, "geplant": aufgaben, "laeufe": [], "abgebrochen": True}
+         "freigabe": a.freigabe, "schutz": bool(a.schutz_vor), **modellangaben(a.url, a.modell), "computer": computer(), "tempo": {}, "geplant": aufgaben, "laeufe": [], "abgebrochen": True}
     speicher = Speicher()
     speicher.start()
     try:

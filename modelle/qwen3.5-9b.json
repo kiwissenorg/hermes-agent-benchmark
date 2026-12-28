@@ -1,0 +1,13 @@
+{
+ "name": "Qwen3.5 9B",
+ "testname": "qwen3.5:9b",
+ "hersteller": "Alibaba",
+ "erschienen": "2026-03-02",
+ "lizenz": "Apache 2.0",
+ "parameter_mrd": 9,
+ "aktive_parameter_mrd": 9,
+ "download_gb": 6.6,
+ "max_kontext": 262144,
+ "bilder": true,
+ "link": "https://ollama.com/library/qwen3.5"
+}

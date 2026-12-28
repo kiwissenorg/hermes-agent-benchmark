@@ -1,0 +1,13 @@
+{
+ "name": "gpt-oss 20B",
+ "testname": "gpt-oss:20b",
+ "hersteller": "OpenAI",
+ "erschienen": "2025-08-05",
+ "lizenz": "Apache 2.0",
+ "parameter_mrd": 21,
+ "aktive_parameter_mrd": 3.6,
+ "download_gb": 14,
+ "max_kontext": 131072,
+ "bilder": false,
+ "link": "https://ollama.com/library/gpt-oss"
+}

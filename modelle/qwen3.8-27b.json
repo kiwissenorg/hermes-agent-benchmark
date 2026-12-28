@@ -1,0 +1,13 @@
+{
+ "name": "Qwen3.8 27B",
+ "testname": "qwen3.8:27b",
+ "hersteller": "Alibaba",
+ "erschienen": "2026-08-14",
+ "lizenz": "Apache 2.0",
+ "parameter_mrd": 27,
+ "aktive_parameter_mrd": 27,
+ "download_gb": 18,
+ "max_kontext": 262144,
+ "bilder": true,
+ "link": "https://ollama.com/library/qwen3.8"
+}

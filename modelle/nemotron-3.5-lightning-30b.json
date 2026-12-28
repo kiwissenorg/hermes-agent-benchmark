@@ -1,0 +1,13 @@
+{
+ "name": "Nemotron 3.5 Lightning 30B",
+ "testname": "nemotron-3.5-lightning:30b",
+ "hersteller": "NVIDIA",
+ "erschienen": "2026-08-11",
+ "lizenz": "OpenMDW 1.1",
+ "parameter_mrd": 30,
+ "aktive_parameter_mrd": 3,
+ "download_gb": 19,
+ "max_kontext": 1048576,
+ "bilder": false,
+ "link": "https://ollama.com/library/nemotron-3.5-lightning"
+}

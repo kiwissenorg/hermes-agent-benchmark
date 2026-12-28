@@ -1,0 +1,13 @@
+{
+ "name": "Gemma 4 26B",
+ "testname": "gemma4:26b",
+ "hersteller": "Google",
+ "erschienen": "2026-04-02",
+ "lizenz": "Apache 2.0",
+ "parameter_mrd": 25.2,
+ "aktive_parameter_mrd": 3.8,
+ "download_gb": 16,
+ "max_kontext": 262144,
+ "bilder": true,
+ "link": "https://ollama.com/library/gemma4"
+}
