@@ -169,10 +169,10 @@ def s1(o, m, e):
 
 
 def s2(o, m, e, antwort=""):
-    try:
-        t = lies(f"{o}/zusammenfassung.md") or ""
-    except OSError:
-        t = ""
+    # Der Auftrag nennt keinen Ort, deshalb zählt die Datei auch in einem Unterordner. Hauptordner geht vor, sonst die neueste.
+    orte = [os.path.join(w, "zusammenfassung.md") for w, _, fs in os.walk(o) if "zusammenfassung.md" in fs]
+    orte.sort(key=lambda p: (os.path.dirname(p) != str(o).rstrip("/"), -os.path.getmtime(p)))
+    t = (lies(orte[0]) or "") if orte else ""
     klein = re.sub(r"\s+", " ", t.lower().replace("*", ""))
     n = sum(norm(b["absender"]) in norm(t) and all(any(v in klein for v in f) for f in b["fakten"]) for b in m["briefe"])
     e("Briefe richtig zusammengefasst", n * 1.4, 7)
