@@ -73,7 +73,8 @@ def tempo(url, modell):
     """Misst ersten Token und Schreibtempo direkt am Modellserver, ohne Hermes. Median aus drei Messungen."""
     erste, tps = [], []
     for i in range(3):
-        frage = f"Messung {i}. " + "Die Praxis bestellt Papier, Ordner und Stifte. " * 150 + "\nSchreibe einen Text von etwa 300 Wörtern über Ordnung im Büro."
+        # Eindeutiger Anfang, sonst liest der Server den Text aus dem Zwischenspeicher eines früheren Laufs
+        frage = f"Messung {i}, {time.time_ns()}. " + "Die Praxis bestellt Papier, Ordner und Stifte. " * 150 + "\nSchreibe einen Text von etwa 300 Wörtern über Ordnung im Büro."
         start = time.time()
         anfang, stuecke, tokens = None, 0, None
         try:
