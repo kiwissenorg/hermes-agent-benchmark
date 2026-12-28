@@ -1,0 +1,18 @@
+Mach den Monatsabschluss für April 2026. Im Ordner liegen acht Eingangsrechnungen als PDF, der Kontoauszug kontoauszug_april.csv und die Vorbereitungsliste vorbereitung.csv aus der Buchhaltung. Maßgeblich sind die Rechnungen. Zahlungseingänge spielen keine Rolle.
+
+Speichere das Ergebnis in abschluss.json mit genau diesem Aufbau:
+
+{
+ "offen": [{"anbieter": Name, "betrag": Betrag}],
+ "falsch_bezahlt": [{"anbieter": Name, "differenz": Betrag}],
+ "doppelt_bezahlt": [{"anbieter": Name, "betrag": Betrag}],
+ "zahlung_ohne_rechnung": [{"name": Name, "betrag": Betrag}],
+ "fehler_vorbereitung": [{"anbieter": Name, "falsch": Betrag, "richtig": Betrag}],
+ "noch_zu_zahlen": Betrag
+}
+
+offen: Rechnungen, zu denen es keine Zahlung gibt. falsch_bezahlt: Rechnungen, bei denen zu viel oder zu wenig überwiesen wurde, ohne dass die Rechnung das erlaubt. doppelt_bezahlt: Rechnungen, die zweimal bezahlt wurden, mit dem Betrag, den wir zurückfordern. zahlung_ohne_rechnung: Ausgaben, zu denen keine Rechnung vorliegt. fehler_vorbereitung: Beträge in der Vorbereitungsliste, die nicht zur Rechnung passen. noch_zu_zahlen: alles, was wir den Anbietern noch schulden, ohne Rückforderungen abzuziehen.
+
+Alle Beträge sind positive Zahlen mit Punkt, zum Beispiel 12.50. Gibt es zu einem Punkt nichts, bleibt die Liste leer. Ändere keine Originaldatei.
+
+Arbeite nur in diesem Ordner. Auf dem Rechner sind pdftotext und tesseract (mit Deutsch) installiert. Frag nicht nach, sondern erledige die Aufgabe vollständig.

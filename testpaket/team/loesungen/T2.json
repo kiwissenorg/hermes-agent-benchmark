@@ -1,0 +1,14 @@
+{
+ "preise": {
+  "A": 5176.5,
+  "B": 4926.6,
+  "C": 4990
+ },
+ "erfuellt": {
+  "A": "ja",
+  "B": "nein",
+  "C": "ja"
+ },
+ "empfehlung": "C",
+ "abstand": 186.5
+}

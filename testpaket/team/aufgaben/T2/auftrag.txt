@@ -1,0 +1,17 @@
+Wir kaufen fünf Tablets für die Praxis. Die Anforderungen stehen in anforderungen.md, die drei Angebote A, B und C liegen als PDF im Ordner. Berechne für jedes Angebot den Gesamtpreis brutto mit allem, was wir laut Anforderungen brauchen. Prüfe, ob das Angebot alle Anforderungen erfüllt. Empfiehl das günstigste Angebot, das alles erfüllt.
+
+Speichere das Ergebnis in vergleich.json mit genau diesem Aufbau:
+
+{
+ "angebote": {
+  "A": {"gesamtpreis_brutto": Betrag, "erfuellt": "ja" oder "nein", "grund": Text},
+  "B": ...,
+  "C": ...
+ },
+ "empfehlung": "A", "B" oder "C",
+ "abstand": Betrag
+}
+
+grund: Bei "nein" die Anforderung, die nicht erfüllt ist, sonst leer. abstand: So viel ist die Empfehlung günstiger als das nächste Angebot, das ebenfalls alles erfüllt. Beträge sind Zahlen mit Punkt, zum Beispiel 12.50. Ändere keine Originaldatei.
+
+Arbeite nur in diesem Ordner. Auf dem Rechner sind pdftotext und tesseract (mit Deutsch) installiert. Frag nicht nach, sondern erledige die Aufgabe vollständig.

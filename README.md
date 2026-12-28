@@ -11,6 +11,7 @@ Webseite: https://benchmark.ki-bots.org
 - `modelle/`: ein Steckbrief je Modell
 - `ergebnisse/`: Testergebnisse, eine JSON-Datei je Testlauf
 - `testpaket/`: Aufgaben, Musterlösungen, Prüfskript und Startskript
+- `testpaket/team/`: zwei Teamaufgaben mit Rollenbeschreibungen, Musterlösungen und Prüfskript. In Vorbereitung, der automatische Ablauf fehlt noch.
 - `webseite/`: die Webseite, gebaut mit Astro
 
 ## Testen auf dem Mac Studio

@@ -1,0 +1,23 @@
+{
+ "offen": {
+  "Reinigung Blitz": 452.2,
+  "Druckerei Vogt": 178.5
+ },
+ "falsch_bezahlt": {
+  "IT-Service Halm": 100.0
+ },
+ "doppelt_bezahlt": {
+  "Medizintechnik Arndt": 2380.0
+ },
+ "zahlung_ohne_rechnung": {
+  "Möbelhaus Ried": 299.0
+ },
+ "fehler_vorbereitung": {
+  "Reinigung Blitz": [
+   425.2,
+   452.2
+  ]
+ },
+ "noch_zu_zahlen": 730.7,
+ "skonto": "Praxisbedarf Selm"
+}
