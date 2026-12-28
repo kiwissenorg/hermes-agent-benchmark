@@ -13,6 +13,18 @@ Webseite: https://benchmark.ki-bots.org
 - `testpaket/`: Aufgaben, Musterlösungen, Prüfskript und Startskript
 - `webseite/`: die Webseite, gebaut mit Astro
 
+## Auf einem neuen Mac einrichten
+
+```
+git clone https://github.com/kiwissenorg/hermes-agent-benchmark.git
+cd hermes-agent-benchmark
+brew install poppler tesseract tesseract-lang
+```
+
+Dazu müssen Hermes Agent und Ollama installiert sein. Mit `python3 testpaket/test.py --help` erscheinen alle Optionen. Für die Webseite wird Node ab 22.23.4 gebraucht: `cd webseite && npm install && npm run dev`.
+
+`testpaket/erzeugen.py` baut alle Testdateien neu. Das ist nur nötig, wenn sich Aufgaben ändern.
+
 ## Neues Modell aufnehmen
 
 1. Modell laden, zum Beispiel `ollama pull qwen3.5:9b`. Ollama muss mit `OLLAMA_CONTEXT_LENGTH=65536` laufen.
