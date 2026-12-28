@@ -100,17 +100,45 @@ def tempo(url, modell):
     return {"erster_token_s": round(statistics.median(erste), 2), "token_pro_s": round(statistics.median(tps), 1)}
 
 
+def programmordner(zuhause, programme):
+    """Ordner im Benutzerordner, die Hermes und die Hilfsprogramme zum Starten lesen müssen.
+
+    Folgt Startskripten und Python-Umgebungen. Gibt nie den ganzen Benutzerordner, ~/.hermes oder ~/.local frei.
+    """
+    gesperrt = {zuhause, *(f"{zuhause}/{x}" for x in (".hermes", ".local", ".local/share", ".config", "Library", "Documents", "Desktop", "Downloads"))}
+    frei = {f"{zuhause}/.hermes/hermes-agent", f"{zuhause}/.hermes/node", f"{zuhause}/.hermes/bin", f"{zuhause}/.local/bin", f"{zuhause}/.local/share/uv"}
+    offen, gesehen = list(programme), set()
+    while offen:
+        x = offen.pop()
+        for datei in {x, os.path.realpath(x)} - gesehen:
+            gesehen.add(datei)
+            if not os.path.isfile(datei):
+                continue
+            ordner = os.path.dirname(datei)
+            if os.path.basename(ordner) == "bin":
+                ordner = os.path.dirname(ordner)
+            if ordner.startswith(zuhause + "/") and ordner not in gesperrt:
+                frei.add(ordner)
+            if os.path.exists(ordner + "/pyvenv.cfg"):
+                oben = os.path.dirname(ordner)  # Programm liegt meist neben seiner Python-Umgebung
+                if oben.startswith(zuhause + "/") and oben not in gesperrt:
+                    frei.add(oben)
+                offen.append(ordner + "/bin/python")
+            with open(datei, "rb") as f:
+                text = f.read(20000)
+            if text.startswith(b"#!"):  # Startskript: genannte Programme ebenfalls freigeben
+                text = text.decode("utf-8", "replace").replace("${HOME}", zuhause).replace("$HOME", zuhause)
+                offen += re.findall(re.escape(zuhause) + r"/[^\s\"':;]+", text)
+    return frei
+
+
 def schutzprofil(heim, a):
     """Mac: Der Agent darf nur in temporäre Ordner schreiben und weder Benutzerordner noch andere Laufwerke lesen.
 
     Ausgenommen ist nur, was zum Starten von Hermes nötig ist. Bricht ab, wenn der Schutz nicht greift.
     """
     zuhause = os.path.realpath(os.path.expanduser("~"))
-    frei = {f"{zuhause}/.hermes/hermes-agent", f"{zuhause}/.local/bin", f"{zuhause}/.local/share/uv"}
-    for x in (a.hermes, shutil.which("pdftotext"), shutil.which("tesseract")):
-        ordner = os.path.dirname(os.path.dirname(os.path.realpath(x)))
-        if ordner.startswith(zuhause + "/") and ordner not in (zuhause + "/.local", zuhause + "/.hermes"):
-            frei.add(ordner)
+    frei = programmordner(zuhause, [a.hermes, shutil.which("pdftotext"), shutil.which("tesseract")])
     pfad = lambda liste: " ".join(f"(subpath {json.dumps(x, ensure_ascii=False)})" for x in sorted(liste))
     profil = heim + "/schutz.sb"
     with open(profil, "w", encoding="utf-8") as f:
@@ -122,13 +150,20 @@ def schutzprofil(heim, a):
     try:
         with open(marke, "w") as f:
             f.write("geheim")
-        code = lambda *c: subprocess.run([*vor, *c], capture_output=True, timeout=120, env={**os.environ, "HERMES_HOME": heim, "HOME": heim}).returncode
+        starte = lambda *c: subprocess.run([*vor, *c], capture_output=True, text=True, errors="replace", timeout=120, cwd=heim,
+                                           env={**os.environ, "HERMES_HOME": heim, "HOME": heim})
+        code = lambda *c: starte(*c).returncode
         if code("/bin/echo", "ok"):
             sys.exit("Der Schutz der eigenen Dateien ließ sich nicht starten. Der Test wurde nicht begonnen.")
         if not code("/bin/cat", marke) or not code("/usr/bin/touch", marke + "-2"):
             sys.exit("Der Schutz der eigenen Dateien greift nicht. Der Test wurde nicht begonnen.")
-        if code(a.hermes, "--version"):
-            sys.exit("Hermes startet mit eingeschaltetem Schutz nicht. Der Test wurde nicht begonnen.")
+        p = starte(a.hermes, "--version")
+        if p.returncode:
+            zeilen = befehl("/usr/bin/log", "show", "--last", "1m", "--style", "compact", "--predicate", 'sender == "Sandbox"').splitlines()
+            verboten = sorted({m[0] for z in zeilen for m in [re.search(r"(python|hermes|node|bash|zsh|sh|uv)\S*\(\d+\) deny.*", z, re.I)] if m})
+            sys.exit("Hermes startet mit eingeschaltetem Schutz nicht. Der Test wurde nicht begonnen.\n"
+                     f"\nHermes: {a.hermes} -> {os.path.realpath(a.hermes)}\nFreigegeben:\n  " + "\n  ".join(sorted(frei))
+                     + f"\nMeldung (Code {p.returncode}):\n{(p.stderr or p.stdout).strip()[-1500:]}\nBlockiert:\n  " + "\n  ".join(verboten[-12:]))
     finally:
         for x in (marke, marke + "-2"):
             if os.path.exists(x):
@@ -170,7 +205,7 @@ def hermes(a, heim, ordner, auftrag, minuten):
         umgebung["HOME"] = heim
     start = time.time()
     p = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                         encoding="utf-8", errors="replace", env=umgebung, start_new_session=True)
+                         encoding="utf-8", errors="replace", env=umgebung, cwd=ordner, start_new_session=True)
     abgebrochen = False
     try:
         aus, fehler = p.communicate(timeout=minuten * 60)

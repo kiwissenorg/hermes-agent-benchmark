@@ -26,7 +26,7 @@ Danach im Ordner `hermes-agent-benchmark` per Doppelklick:
 1. `Probelauf.command`: testet Qwen3.5 9B
 2. `Alle-Modelle.command`: testet alle Modelle aus `modelle/`, vom kleinsten zum größten. Startet erst nach einem vollständigen Probelauf.
 
-Die Skripte installieren fehlende Hilfsprogramme (Poppler, Tesseract), prüfen den Speicherplatz, laden die Modelle über einen eigenen Ollama-Server und halten den Mac wach. Fertige Modelle werden übersprungen, nach einem Abbruch genügt ein neuer Start. Die Ergebnisse liegen in `testpaket/ergebnisse/`.
+Die Skripte holen zuerst die neueste Version von GitHub, installieren fehlende Hilfsprogramme (Poppler, Tesseract), prüfen den Speicherplatz, laden die Modelle über einen eigenen Ollama-Server und halten den Mac wach. Fertige Modelle werden übersprungen, nach einem Abbruch genügt ein neuer Start. Die Ergebnisse liegen in `testpaket/ergebnisse/`.
 
 `testpaket/erzeugen.py` baut alle Testdateien neu. Das ist nur nötig, wenn sich Aufgaben ändern. Für die Webseite wird Node ab 22.23.4 gebraucht: `cd webseite && npm install && npm run dev`.
 
