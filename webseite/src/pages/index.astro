@@ -4,23 +4,15 @@ import '@fontsource/plus-jakarta-sans/latin-700.css';
 import '@fontsource/plus-jakarta-sans/latin-800.css';
 import '../stil.css';
 import { aufgaben, stufen } from '../lib/aufgaben.js';
-import { ergebnisse, nurBeispiele } from '../lib/ergebnisse.js';
+import { modelle, nurBeispiele } from '../lib/modelle.js';
 
 const k = (x) => (x == null ? 'nicht gemessen' : Number(x).toLocaleString('de-DE', { maximumFractionDigits: 1 }));
-const sortiert = [...ergebnisse].sort((a, b) => b.punkte / b.von - a.punkte / a.von || a.minuten - b.minuten);
-const beste = sortiert.find((e) => e.vollstaendig) ?? sortiert[0];
-const speicher = [...new Set(ergebnisse.map((e) => e.speicher))].sort((a, b) => a - b);
-const laufzeiten = [...new Set(ergebnisse.map((e) => e.laufzeit))].sort();
-const herkuenfte = [...new Set(ergebnisse.map((e) => e.herkunft))].sort();
+const datum = (d) => d.split('-').reverse().join('.');
+const beste = modelle[0];
 const monate = { '2026-01': 'Januar', '2026-02': 'Februar', '2026-03': 'März' };
+const zeichen = { ja: ['✓', 'bestanden'], teils: ['~', 'teilweise'], nein: ['×', 'nicht bestanden'] };
 const kb = 'https://ki-bots.org';
-const beschreibung = 'Welche lokalen KI-Modelle erledigen Büroaufgaben im Hermes Agent zuverlässig? Sechs Aufgaben, 100 Punkte, gemessen auf verschiedenen Computern.';
-const runtimes = [
-  ['In Hermes eingebaut', 'Hermes lädt das Modell und verwaltet llama.cpp selbst. Du musst nichts zusätzlich installieren.'],
-  ['Ollama', 'Weit verbreitet, läuft auf Windows, Mac und Linux. Der Kontext muss für Hermes auf mindestens 64.000 Token stehen.'],
-  ['LM Studio', 'Programm mit Oberfläche. Führt GGUF-Modelle aus, auf dem Mac auch MLX-Modelle.'],
-  ['oMLX', 'Server für MLX-Modelle. Läuft nur auf Macs mit Apple-Chip.'],
-];
+const beschreibung = 'Lokale KI-Modelle im Vergleich: Welches erledigt Büroaufgaben im Hermes Agent und passt auf deinen Computer? Sechs Aufgaben, 100 Punkte.';
 ---
 <!doctype html>
 <html lang="de">
@@ -34,63 +26,71 @@ const runtimes = [
   <link rel="canonical" href={Astro.site} />
 </head>
 <body>
-<a class="sprung" href="#ergebnisse">Zu den Ergebnissen</a>
+<a class="sprung" href="#modelle">Zu den Modellen</a>
 <header class="kopf"><div class="in">
   <a class="logo" href={kb}><img src="/logo.svg" alt="" width="33" height="30" /><span>KI-Bots<i>.org</i></span></a>
-  <nav aria-label="Hauptmenü"><a href="#ergebnisse">Ergebnisse</a><a href="#aufgaben">Aufgaben</a><a href="#regeln">Messregeln</a><a class="knopf" href={`${kb}/community/`}>Community</a></nav>
+  <nav aria-label="Hauptmenü"><a href="#modelle">Modelle</a><a href="#aufgaben">Aufgaben</a><a href="#regeln">Messregeln</a><a class="knopf" href={`${kb}/community/`}>Community</a></nav>
 </div></header>
 {nurBeispiele && <p class="hinweis">Vorschau: Alle Modelle und Werte auf dieser Seite sind erfundene Beispiele. Gemessen wurde noch nichts.</p>}
 
 <section class="held"><div class="in">
   <div>
     <h1>Welches lokale Modell räumt deine Rechnungen auf?</h1>
-    <p>Der Hermes Agent Benchmark lässt lokale KI-Modelle im Hermes Agent sechs Büroaufgaben erledigen. Du siehst, wie genau und wie schnell sie arbeiten und welcher Computer dafür reicht.</p>
-    <a class="haupt" href="#ergebnisse">Ergebnisse ansehen</a>
+    <p>Wir lassen lokale KI-Modelle im Hermes Agent sechs Büroaufgaben erledigen. Du siehst, welche Aufgaben ein Modell besteht und wie viel Speicher es braucht.</p>
+    <a class="haupt" href="#modelle">Modell finden</a>
   </div>
   <div class="tafel">
     <p>Aufgabe: 12 Rechnungen in drei Monatsordner sortieren</p>
     <div class="ordner" role="img" aria-label={`${beste.richtig} von 12 Rechnungen richtig abgelegt`}>
       {beste.ordner.map((o) => <div>{o.belege.map((r) => <i class:list={{ x: !r }}>{r ? '€' : '×'}</i>)}<span>{monate[o.monat]}</span></div>)}
     </div>
-    <p><b>{beste.modell}</b><br />{k(beste.punkte)} von {beste.von} Punkten, {beste.richtig} von 12 Rechnungen richtig</p>
+    <p><b>{beste.name}</b><br />{k(beste.punkte)} von 100 Punkten, {beste.richtig} von 12 Rechnungen richtig</p>
   </div>
 </div></section>
 
 <main>
-<section id="ergebnisse" class="hell"><div class="in">
-  <h2>Ergebnisse</h2>
-  <p>Jedes Bild zeigt, wie das Modell zwölf Rechnungen abgelegt hat. Orange heißt: falscher Ordner oder nicht abgelegt.</p>
+<section id="modelle" class="hell"><div class="in">
+  <h2>Finde ein Modell für deinen Computer</h2>
   <form id="filter">
-    <label for="f-speicher">Mein Speicher<select id="f-speicher"><option value="">egal</option>{speicher.map((s) => <option value={s}>bis {s} GB</option>)}</select></label>
-    <label for="f-laufzeit">Laufzeit<select id="f-laufzeit"><option value="">alle</option>{laufzeiten.map((l) => <option>{l}</option>)}</select></label>
-    <label for="f-herkunft">Herkunft<select id="f-herkunft"><option value="">alle</option>{herkuenfte.map((l) => <option>{l}</option>)}</select></label>
-    <label for="f-sort">Sortieren nach<select id="f-sort"><option value="punkte">Punkten</option><option value="minuten">Zeit</option><option value="speicher">Speicher</option></select></label>
+    <div class="felder">
+      <label for="f-art">Mein Computer<select id="f-art"><option value="mac">Mac mit Apple-Chip</option><option value="karte">PC mit Grafikkarte</option></select></label>
+      <label for="f-gb"><span id="gb-text">Arbeitsspeicher</span><select id="f-gb"><option value="">egal</option>{[8, 12, 16, 18, 24, 32, 36, 48, 64, 96, 128].map((g) => <option value={g}>{g} GB</option>)}</select></label>
+      <label for="f-punkte">Mindestens<select id="f-punkte"><option value="0">egal</option>{[50, 60, 70, 80, 90].map((p) => <option value={p}>{p} Punkte</option>)}</select></label>
+      <label for="f-sort">Sortieren nach<select id="f-sort"><option value="punkte">Punkten</option><option value="minuten">Dauer</option><option value="ram">Speicherbedarf</option><option value="neu">Neueste zuerst</option></select></label>
+    </div>
+    <fieldset><legend>Diese Aufgaben muss das Modell bestehen</legend>
+      {aufgaben.map((a) => <label for={`f-${a.id}`}><input type="checkbox" id={`f-${a.id}`} value={a.id} />{a.titel}</label>)}
+    </fieldset>
   </form>
-  <p id="anzahl" aria-live="polite">{ergebnisse.length} Ergebnisse</p>
+  <p id="anzahl" aria-live="polite">{modelle.length} Modelle</p>
   <div id="karten">
-    {sortiert.map((e) => <article data-punkte={-e.punkte / e.von} data-minuten={e.minuten} data-speicher={e.speicher} data-laufzeit={e.laufzeit} data-herkunft={e.herkunft}>
-      <div class="ordner" role="img" aria-label={`${e.richtig} von 12 Rechnungen richtig abgelegt`}>
-        {e.ordner.map((o) => <div>{o.belege.map((r) => <i class:list={{ x: !r }}>{r ? '€' : '×'}</i>)}<span>{monate[o.monat]}</span></div>)}
-      </div>
-      <h3>{e.modell}</h3>
-      <p class="klein">{e.laufzeit}, {e.speicherGemessen ? 'braucht' : 'getestet mit'} bis {e.speicher} GB{!e.vollstaendig && ', Kurztest'}</p>
-      <p class="gross"><b>{k(e.punkte)}</b> von {e.von} Punkten<span>{k(e.minuten)} Min.</span></p>
-      <div class="stufen">{e.stufen.map((s) => <><span>{s.name}</span><b><i style={`width:${(s.punkte / s.von) * 100}%`}></i></b><span>{k(s.punkte)}/{s.von}</span></>)}</div>
+    {modelle.map((m) => <article data-punkte={-m.punkte} data-minuten={m.minuten} data-ram={m.ram} data-neu={-Date.parse(m.erschienen)} data-bestanden={m.aufgaben.filter((a) => a.stand === 'ja').map((a) => a.id).join(' ')}>
+      <div class="oben"><div><h3>{m.name}</h3><p class="klein">{m.hersteller}, {datum(m.erschienen)}</p></div><p class="gross"><b>{k(m.punkte)}</b> von 100</p></div>
+      <ul class="bestanden">{m.aufgaben.map((a) => <li class={a.stand}><i aria-hidden="true">{zeichen[a.stand][0]}</i><span>{a.titel}<em> {zeichen[a.stand][1]}</em></span><b>{k(a.punkte)}/{a.von}</b></li>)}</ul>
+      <dl class="kern">
+        <div><dt>Speicherbedarf</dt><dd>{k(m.ram)} GB</dd></div>
+        <div><dt>Download</dt><dd>{k(m.download_gb)} GB</dd></div>
+        <div><dt>Rechenaufwand</dt><dd>{m.aufwand}</dd></div>
+        <div><dt>Dauer</dt><dd>{k(m.minuten)} Min.</dd></div>
+      </dl>
       <details><summary>Alle Werte</summary>
-        <table><thead><tr><th>Aufgabe</th><th>Punkte</th><th>Minuten</th></tr></thead><tbody>
-          {e.aufgaben.map((a) => <tr><td>{aufgaben.find((x) => x.id === a.aufgabe)?.titel}</td><td>{k(a.punkte)}/{a.von}</td><td>{k(a.sekunden / 60)}</td></tr>)}
-        </tbody></table>
+        <p class="klein">Rechnungen sortieren: {m.richtig} von 12 richtig abgelegt</p>
+        <div class="ordner" role="img" aria-label={`${m.richtig} von 12 Rechnungen richtig abgelegt`}>
+          {m.ordner.map((o) => <div>{o.belege.map((r) => <i class:list={{ x: !r }}>{r ? '€' : '×'}</i>)}<span>{monate[o.monat]}</span></div>)}
+        </div>
         <dl>
-          <dt>Jedes Mal gelungen</dt><dd>{e.stabil} von {e.aufgaben.length}</dd>
-          <dt>Schreibtempo</dt><dd>{k(e.tempo)} Tok/s</dd>
-          <dt>Erster Token</dt><dd>{k(e.ersterToken)} s</dd>
-          <dt>Computer</dt><dd>{e.computer}</dd>
-          <dt>Grafik</dt><dd>{e.grafik}</dd>
-          <dt>Herkunft</dt><dd>{e.herkunft}</dd>
-          <dt>Kontext</dt><dd>{e.kontext?.toLocaleString('de-DE')} Token</dd>
-          <dt>Hermes</dt><dd>{e.hermes}</dd>
-          <dt>Datum</dt><dd>{e.datum.split('-').reverse().join('.')}</dd>
+          <dt>Parameter</dt><dd>{k(m.parameter_mrd)} Mrd.{m.aktive_parameter_mrd < m.parameter_mrd && `, davon ${k(m.aktive_parameter_mrd)} Mrd. aktiv`}</dd>
+          <dt>Größter Kontext</dt><dd>{m.max_kontext.toLocaleString('de-DE')} Token</dd>
+          <dt>Versteht Bilder</dt><dd>{m.bilder ? 'ja' : 'nein'}</dd>
+          <dt>Lizenz</dt><dd>{m.lizenz}</dd>
+          <dt>Schreibtempo</dt><dd>{k(m.tempo)} Tok/s</dd>
+          <dt>Erster Token</dt><dd>{k(m.ersterToken)} s</dd>
+          <dt>Getestet am</dt><dd>{datum(m.getestet)}</dd>
+          <dt>Getestet auf</dt><dd>{m.computer}</dd>
+          <dt>Laufzeit</dt><dd>{m.laufzeit}</dd>
+          <dt>Hermes</dt><dd>{m.hermes}</dd>
         </dl>
+        <p class="klein"><a href={m.link}>Seite des Modells</a></p>
       </details>
     </article>)}
   </div>
@@ -111,33 +111,27 @@ const runtimes = [
   </div>
 </div></section>
 
-<section id="laufzeiten" class="hell"><div class="in">
-  <h2>Dasselbe Modell, andere Laufzeit</h2>
-  <p>Die Laufzeit ist das Programm, das ein Modell auf deinem Computer ausführt. Sie beeinflusst vor allem das Tempo. Deshalb steht sie an jedem Ergebnis.</p>
-  <div class="vier">{runtimes.map(([n, t]) => <div><h3>{n}</h3><p>{t}</p></div>)}</div>
-</div></section>
-
-<section id="regeln"><div class="in">
+<section id="regeln" class="hell"><div class="in">
   <h2>So messen wir</h2>
   <div class="spalten">
-    <div><h3>Qualität und Zeit</h3><ul class="punkte">
-      <li>Qualität und Zeit stehen getrennt nebeneinander.</li>
+    <div><h3>Punkte</h3><ul class="punkte">
       <li>Jede Aufgabe läuft dreimal. Es zählt der mittlere Wert.</li>
-      <li>Ein Kurztest umfasst drei Aufgaben mit je einem Durchlauf und ist gekennzeichnet.</li></ul></div>
-    <div><h3>Gleiche Bedingungen</h3><ul class="punkte">
-      <li>Jeder Lauf beginnt mit frischen Dateien und ohne Gedächtnis.</li>
-      <li>Werkzeuge und Kontext von 65.536 Token sind immer gleich.</li>
-      <li>Das Zeitlimit beträgt 5, 15 oder 30 Minuten je Stufe.</li>
+      <li><b>Bestanden:</b> in allen drei Durchläufen mindestens 90 Prozent der Punkte.</li>
+      <li><b>Teilweise:</b> im Mittel mindestens die Hälfte der Punkte.</li>
       <li>Veränderte Originale ergeben null Punkte.</li></ul></div>
-    <div><h3>Woher die Werte kommen</h3><ul class="punkte">
-      <li><b>Selbst gemessen:</b> auf unseren eigenen Macs.</li>
-      <li><b>Gemietet:</b> auf stundenweise gemieteten Grafikkarten.</li>
-      <li><b>Von Usern:</b> eingereicht und vor der Veröffentlichung geprüft.</li></ul></div>
+    <div><h3>Speicher und Aufwand</h3><ul class="punkte">
+      <li>Der Speicherbedarf gilt im Betrieb mit 65.536 Token Kontext.</li>
+      <li>Auf dem Mac rechnen wir mit 70 Prozent des Arbeitsspeichers, bei Grafikkarten mit 1 GB Reserve.</li>
+      <li>Der Rechenaufwand folgt aus den aktiven Parametern: niedrig bis 5, mittel bis 15 Milliarden, darüber hoch.</li></ul></div>
+    <div><h3>Ein Rechner für alle</h3><ul class="punkte">
+      <li>Alle Modelle laufen auf demselben Mac Studio mit M4 Max und 64 GB.</li>
+      <li>Dauer und Tempo gelten für diesen Rechner. Auf deinem können sie anders sein.</li>
+      <li>Neue Modelle durchlaufen dieselben Aufgaben und kommen laufend dazu.</li></ul></div>
   </div>
 </div></section>
 
 <section class="mit"><div class="in"><div><h2>Welche Aufgabe fehlt dir?</h2>
-  <p>Sag uns in der Community, was ein lokales Modell für dich erledigen soll. Eigene Messungen kannst du nach dem Start einreichen.</p></div>
+  <p>Sag uns in der Community, was ein lokales Modell für dich erledigen soll oder welches Modell wir testen sollen.</p></div>
   <a class="haupt" href={`${kb}/community/`}>Zur Community</a></div></section>
 </main>
 
@@ -149,16 +143,21 @@ const runtimes = [
 <script>
   const feld = (id) => document.getElementById(id) as HTMLSelectElement;
   const karten = [...document.querySelectorAll<HTMLElement>('#karten > article')];
+  const haken = [...document.querySelectorAll<HTMLInputElement>('#filter input')];
   function zeige() {
-    const s = feld('f-speicher').value, l = feld('f-laufzeit').value, h = feld('f-herkunft').value, nach = feld('f-sort').value;
+    const mac = feld('f-art').value === 'mac', gb = Number(feld('f-gb').value), min = Number(feld('f-punkte').value), nach = feld('f-sort').value;
+    document.getElementById('gb-text')!.textContent = mac ? 'Arbeitsspeicher' : 'Grafikspeicher';
+    const platz = gb ? (mac ? gb * 0.7 : gb - 1) : Infinity;
+    const muss = haken.filter((h) => h.checked).map((h) => h.value);
     let n = 0;
     for (const k of karten) {
-      const passt = (!s || Number(k.dataset.speicher) <= Number(s)) && (!l || k.dataset.laufzeit === l) && (!h || k.dataset.herkunft === h);
+      const kann = k.dataset.bestanden!.split(' ');
+      const passt = Number(k.dataset.ram) <= platz && -Number(k.dataset.punkte) >= min && muss.every((m) => kann.includes(m));
       k.hidden = !passt;
       if (passt) n++;
     }
     karten.sort((a, b) => Number(a.dataset[nach]) - Number(b.dataset[nach])).forEach((k) => k.parentElement!.append(k));
-    document.getElementById('anzahl')!.textContent = n ? `${n} ${n === 1 ? 'Ergebnis' : 'Ergebnisse'}` : 'Kein Ergebnis passt zu dieser Auswahl.';
+    document.getElementById('anzahl')!.textContent = n ? `${n} ${n === 1 ? 'Modell passt' : 'Modelle passen'}` : 'Kein Modell passt. Nimm weniger Aufgaben oder mehr Speicher.';
   }
   document.getElementById('filter')!.addEventListener('change', zeige);
   document.getElementById('filter')!.addEventListener('submit', (e) => e.preventDefault());

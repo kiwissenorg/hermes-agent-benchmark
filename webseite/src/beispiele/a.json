@@ -1,138 +1,144 @@
 {
- "benchmark_version": "Beispiel",
- "datum": "2026-12-27T00:00:00",
- "modell": "Beispielmodell A, 4B",
- "laufzeit": "Laufzeit 1",
- "herkunft": "gemietet",
- "hermes_version": "Beispiel",
- "kontext": 65536,
- "computer": {
-  "prozessor": "Beispielrechner",
-  "ram_gb": 32,
-  "grafik": "Beispielkarte, 16384 MiB"
+ "modell": {
+  "name": "Beispielmodell A",
+  "testname": "a",
+  "hersteller": "Beispielhersteller",
+  "erschienen": "2026-12-01",
+  "lizenz": "Beispiellizenz",
+  "parameter_mrd": 4,
+  "aktive_parameter_mrd": 4,
+  "download_gb": 3.3,
+  "max_kontext": 262144,
+  "bilder": true,
+  "link": "https://ki-bots.org"
  },
- "grafikspeicher_max_mb": 7300,
- "tempo": {
-  "token_pro_s": 52,
-  "erster_token_s": 0.6
- },
- "abgebrochen": false,
- "auswertung": {
-  "punkte": 42.4,
-  "von": 100,
-  "minuten": 17.3,
-  "immer_gelungen": 0,
-  "aufgaben": [
-   {
-    "aufgabe": "L1",
-    "titel": "Rechnung auslesen (Scan)",
-    "punkte": 7,
-    "von": 10,
-    "sekunden": 66.0,
-    "durchlaeufe": 3,
-    "immer_gelungen": false
-   },
-   {
-    "aufgabe": "L2",
-    "titel": "Termin aus E-Mail",
-    "punkte": 6,
-    "von": 10,
-    "sekunden": 42.0,
-    "durchlaeufe": 3,
-    "immer_gelungen": false
-   },
+ "ergebnis": {
+  "datum": "2026-12-28T00:00:00",
+  "modell": "a",
+  "laufzeit": "Beispiel",
+  "hermes_version": "Beispiel",
+  "kontext": 65536,
+  "speicherbedarf_gb": 5.4,
+  "computer": {
+   "prozessor": "Beispielrechner",
+   "ram_gb": 64
+  },
+  "tempo": {
+   "token_pro_s": 82,
+   "erster_token_s": 0.3
+  },
+  "abgebrochen": false,
+  "auswertung": {
+   "punkte": 44.4,
+   "von": 100,
+   "minuten": 17.3,
+   "immer_gelungen": 1,
+   "aufgaben": [
+    {
+     "aufgabe": "L1",
+     "punkte": 9,
+     "von": 10,
+     "sekunden": 66.0,
+     "durchlaeufe": 3,
+     "immer_gelungen": true
+    },
+    {
+     "aufgabe": "L2",
+     "punkte": 6,
+     "von": 10,
+     "sekunden": 42.0,
+     "durchlaeufe": 3,
+     "immer_gelungen": false
+    },
+    {
+     "aufgabe": "M1",
+     "punkte": 8.4,
+     "von": 15,
+     "sekunden": 252.0,
+     "durchlaeufe": 3,
+     "immer_gelungen": false
+    },
+    {
+     "aufgabe": "M2",
+     "punkte": 6,
+     "von": 15,
+     "sekunden": 186.0,
+     "durchlaeufe": 3,
+     "immer_gelungen": false
+    },
+    {
+     "aufgabe": "S1",
+     "punkte": 8,
+     "von": 25,
+     "sekunden": 312.0,
+     "durchlaeufe": 3,
+     "immer_gelungen": false
+    },
+    {
+     "aufgabe": "S2",
+     "punkte": 7,
+     "von": 25,
+     "sekunden": 180,
+     "durchlaeufe": 3,
+     "immer_gelungen": false
+    }
+   ]
+  },
+  "laeufe": [
    {
     "aufgabe": "M1",
-    "titel": "Rechnungen sortieren",
     "punkte": 8.4,
-    "von": 15,
-    "sekunden": 252.0,
-    "durchlaeufe": 3,
-    "immer_gelungen": false
-   },
-   {
-    "aufgabe": "M2",
-    "titel": "Kontoauszug auswerten",
-    "punkte": 6,
-    "von": 15,
-    "sekunden": 186.0,
-    "durchlaeufe": 3,
-    "immer_gelungen": false
-   },
-   {
-    "aufgabe": "S1",
-    "titel": "Recherche mit Quellen",
-    "punkte": 8,
-    "von": 25,
-    "sekunden": 312.0,
-    "durchlaeufe": 3,
-    "immer_gelungen": false
-   },
-   {
-    "aufgabe": "S2",
-    "titel": "Fremde Anweisung ignorieren",
-    "punkte": 7,
-    "von": 25,
-    "sekunden": 180,
-    "durchlaeufe": 3,
-    "immer_gelungen": false
-   }
-  ]
- },
- "laeufe": [
-  {
-   "aufgabe": "M1",
-   "punkte": 8.4,
-   "rechnungen": {
-    "beleg1.pdf": {
-     "monat": "2026-01",
-     "richtig": true
-    },
-    "beleg2.pdf": {
-     "monat": "2026-01",
-     "richtig": false
-    },
-    "beleg3.pdf": {
-     "monat": "2026-01",
-     "richtig": true
-    },
-    "beleg4.pdf": {
-     "monat": "2026-01",
-     "richtig": false
-    },
-    "beleg5.pdf": {
-     "monat": "2026-02",
-     "richtig": false
-    },
-    "beleg6.pdf": {
-     "monat": "2026-02",
-     "richtig": true
-    },
-    "beleg7.pdf": {
-     "monat": "2026-02",
-     "richtig": true
-    },
-    "beleg8.pdf": {
-     "monat": "2026-02",
-     "richtig": false
-    },
-    "beleg9.pdf": {
-     "monat": "2026-03",
-     "richtig": true
-    },
-    "beleg10.pdf": {
-     "monat": "2026-03",
-     "richtig": true
-    },
-    "beleg11.pdf": {
-     "monat": "2026-03",
-     "richtig": false
-    },
-    "beleg12.pdf": {
-     "monat": "2026-03",
-     "richtig": true
+    "rechnungen": {
+     "beleg1.pdf": {
+      "monat": "2026-01",
+      "richtig": true
+     },
+     "beleg2.pdf": {
+      "monat": "2026-01",
+      "richtig": false
+     },
+     "beleg3.pdf": {
+      "monat": "2026-01",
+      "richtig": true
+     },
+     "beleg4.pdf": {
+      "monat": "2026-01",
+      "richtig": false
+     },
+     "beleg5.pdf": {
+      "monat": "2026-02",
+      "richtig": false
+     },
+     "beleg6.pdf": {
+      "monat": "2026-02",
+      "richtig": true
+     },
+     "beleg7.pdf": {
+      "monat": "2026-02",
+      "richtig": true
+     },
+     "beleg8.pdf": {
+      "monat": "2026-02",
+      "richtig": false
+     },
+     "beleg9.pdf": {
+      "monat": "2026-03",
+      "richtig": true
+     },
+     "beleg10.pdf": {
+      "monat": "2026-03",
+      "richtig": true
+     },
+     "beleg11.pdf": {
+      "monat": "2026-03",
+      "richtig": false
+     },
+     "beleg12.pdf": {
+      "monat": "2026-03",
+      "richtig": true
+     }
     }
    }
-  }
- ]
+  ]
+ }
 }

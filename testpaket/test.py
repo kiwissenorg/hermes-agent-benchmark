@@ -4,7 +4,6 @@
 Beispiele:
   python3 test.py --modell qwen3.5:9b --probe          nur M1, ein Durchlauf
   python3 test.py --modell qwen3.5:9b                  alle Aufgaben, je drei Durchläufe
-  python3 test.py --modell qwen3.5:9b --kurz           Kurztest für weitere Computer
 """
 import argparse, json, os, platform, re, shutil, signal, statistics, subprocess, sys, tempfile, threading, time
 import urllib.error, urllib.request
@@ -173,7 +172,8 @@ def speichern(e, ziel):
     k = lambda x: str(x).replace(".", ",")
     md = [f"# {e['modell']} mit {e['laufzeit']}", "", f"**{k(w['punkte'])} von {w['von']} Punkten in {k(w['minuten'])} Minuten**", "",
           f"- Computer: {c.get('prozessor', '?')}, {c.get('ram_gb', '?')} GB RAM, {c.get('grafik')}",
-          f"- Herkunft: {e['herkunft']}", f"- Hermes: {e['hermes_version']}, Kontext {e['kontext']} Token",
+          f"- Hermes: {e['hermes_version']}, Kontext {e['kontext']} Token",
+          f"- Speicherbedarf im Betrieb: {k(e.get('speicherbedarf_gb', '?'))} GB",
           f"- Tempo: {k(t.get('token_pro_s', '?'))} Tok/s, erster Token nach {k(t.get('erster_token_s', '?'))} s",
           f"- Modell in der Grafikkarte: {e.get('gpu_anteil', 'unbekannt')}",
           f"- Jedes Mal gelungen (ab 90 % der Punkte): {w['immer_gelungen']} von {len(w['aufgaben'])} Aufgaben", "",
@@ -191,11 +191,9 @@ def main():
     p.add_argument("--modell", required=True, help="Name wie im Modellserver, z. B. qwen3.5:9b")
     p.add_argument("--url", default="http://127.0.0.1:11434/v1", help="Adresse des Modellservers (Voreinstellung: Ollama)")
     p.add_argument("--laufzeit", default="Ollama", help="Name der Laufzeit für den Bericht")
-    p.add_argument("--herkunft", default="selbst gemessen", choices=["selbst gemessen", "gemietet", "von Usern"])
     p.add_argument("--aufgaben", default=",".join(PUNKTE), help="z. B. L1,M1")
     p.add_argument("--durchlaeufe", type=int, default=3)
     p.add_argument("--probe", action="store_true", help="nur M1, ein Durchlauf")
-    p.add_argument("--kurz", action="store_true", help="Kurztest: L1, M1 und S1, je ein Durchlauf")
     p.add_argument("--kontext", type=int, default=65536)
     p.add_argument("--freigabe", choices=["alle", "hermes"], default="hermes" if platform.system() == "Darwin" else "alle",
                    help="alle: Agent darf jeden Befehl ausführen. hermes: Hermes blockiert riskante Befehle (Voreinstellung am Mac)")
@@ -203,8 +201,6 @@ def main():
     a = p.parse_args()
     if a.probe:
         a.aufgaben, a.durchlaeufe = "M1", 1
-    if a.kurz:
-        a.aufgaben, a.durchlaeufe = "L1,M1,S1", 1
     aufgaben = [x.strip().upper() for x in a.aufgaben.split(",") if x.strip()]
     if not aufgaben or set(aufgaben) - set(PUNKTE) or a.durchlaeufe < 1:
         p.error("Mögliche Aufgaben: " + ", ".join(PUNKTE) + ". Mindestens ein Durchlauf.")
@@ -214,7 +210,7 @@ def main():
 
     # Voraussetzungen prüfen, bevor Zeit verbraucht wird
     if not os.path.exists(a.hermes):
-        sys.exit("Hermes wurde nicht gefunden. Erst einrichten.sh ausführen oder mit --hermes den Pfad angeben.")
+        sys.exit("Hermes wurde nicht gefunden. Bitte Hermes installieren oder mit --hermes den Pfad angeben.")
     fehlt = [x for x in ("pdftotext", "tesseract") if not shutil.which(x)]
     if fehlt:
         sys.exit("Es fehlt: " + ", ".join(fehlt) + ". Auf dem Mac: brew install poppler tesseract tesseract-lang")
@@ -235,7 +231,7 @@ def main():
     umgebung = {**os.environ, "HERMES_HOME": heim}
     version = subprocess.run([a.hermes, "--version"], capture_output=True, text=True, env=umgebung).stdout.splitlines()
     e = {"benchmark_version": VERSION, "datum": datetime.now().isoformat(timespec="seconds"), "modell": a.modell,
-         "laufzeit": a.laufzeit, "herkunft": a.herkunft, "hermes_version": version[0] if version else "?", "kontext": a.kontext,
+         "laufzeit": a.laufzeit, "hermes_version": version[0] if version else "?", "kontext": a.kontext,
          "freigabe": a.freigabe, "computer": computer(), "tempo": {}, "geplant": aufgaben, "laeufe": [], "abgebrochen": True}
     speicher = Speicher()
     speicher.start()
@@ -252,6 +248,7 @@ def main():
         if geladen and geladen[0].get("size"):
             anteil = round(100 * geladen[0].get("size_vram", 0) / geladen[0]["size"])
             e["gpu_anteil"] = f"{anteil} %"
+            e["speicherbedarf_gb"] = round(geladen[0]["size"] / 1e9, 1)
             e["kontext_im_server"] = geladen[0].get("context_length")
             if (e["kontext_im_server"] or a.kontext) < a.kontext:
                 sys.exit(f"Der Modellserver nutzt nur {e['kontext_im_server']} Token Kontext. "

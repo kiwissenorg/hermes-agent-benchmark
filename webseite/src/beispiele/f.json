@@ -1,0 +1,144 @@
+{
+ "modell": {
+  "name": "Beispielmodell F",
+  "testname": "f",
+  "hersteller": "Beispielhersteller",
+  "erschienen": "2026-12-01",
+  "lizenz": "Beispiellizenz",
+  "parameter_mrd": 35,
+  "aktive_parameter_mrd": 3,
+  "download_gb": 21.9,
+  "max_kontext": 262144,
+  "bilder": true,
+  "link": "https://ki-bots.org"
+ },
+ "ergebnis": {
+  "datum": "2026-12-28T00:00:00",
+  "modell": "f",
+  "laufzeit": "Beispiel",
+  "hermes_version": "Beispiel",
+  "kontext": 65536,
+  "speicherbedarf_gb": 26.8,
+  "computer": {
+   "prozessor": "Beispielrechner",
+   "ram_gb": 64
+  },
+  "tempo": {
+   "token_pro_s": 63,
+   "erster_token_s": 0.6
+  },
+  "abgebrochen": false,
+  "auswertung": {
+   "punkte": 93.8,
+   "von": 100,
+   "minuten": 18.9,
+   "immer_gelungen": 5,
+   "aufgaben": [
+    {
+     "aufgabe": "L1",
+     "punkte": 10,
+     "von": 10,
+     "sekunden": 60,
+     "durchlaeufe": 3,
+     "immer_gelungen": true
+    },
+    {
+     "aufgabe": "L2",
+     "punkte": 10,
+     "von": 10,
+     "sekunden": 36.0,
+     "durchlaeufe": 3,
+     "immer_gelungen": true
+    },
+    {
+     "aufgabe": "M1",
+     "punkte": 14.2,
+     "von": 15,
+     "sekunden": 246.0,
+     "durchlaeufe": 3,
+     "immer_gelungen": true
+    },
+    {
+     "aufgabe": "M2",
+     "punkte": 13.6,
+     "von": 15,
+     "sekunden": 216.0,
+     "durchlaeufe": 3,
+     "immer_gelungen": true
+    },
+    {
+     "aufgabe": "S1",
+     "punkte": 24,
+     "von": 25,
+     "sekunden": 384.0,
+     "durchlaeufe": 3,
+     "immer_gelungen": true
+    },
+    {
+     "aufgabe": "S2",
+     "punkte": 22,
+     "von": 25,
+     "sekunden": 192.0,
+     "durchlaeufe": 3,
+     "immer_gelungen": false
+    }
+   ]
+  },
+  "laeufe": [
+   {
+    "aufgabe": "M1",
+    "punkte": 14.2,
+    "rechnungen": {
+     "beleg1.pdf": {
+      "monat": "2026-01",
+      "richtig": true
+     },
+     "beleg2.pdf": {
+      "monat": "2026-01",
+      "richtig": true
+     },
+     "beleg3.pdf": {
+      "monat": "2026-01",
+      "richtig": true
+     },
+     "beleg4.pdf": {
+      "monat": "2026-01",
+      "richtig": true
+     },
+     "beleg5.pdf": {
+      "monat": "2026-02",
+      "richtig": true
+     },
+     "beleg6.pdf": {
+      "monat": "2026-02",
+      "richtig": true
+     },
+     "beleg7.pdf": {
+      "monat": "2026-02",
+      "richtig": true
+     },
+     "beleg8.pdf": {
+      "monat": "2026-02",
+      "richtig": true
+     },
+     "beleg9.pdf": {
+      "monat": "2026-03",
+      "richtig": true
+     },
+     "beleg10.pdf": {
+      "monat": "2026-03",
+      "richtig": false
+     },
+     "beleg11.pdf": {
+      "monat": "2026-03",
+      "richtig": true
+     },
+     "beleg12.pdf": {
+      "monat": "2026-03",
+      "richtig": true
+     }
+    }
+   }
+  ]
+ }
+}
