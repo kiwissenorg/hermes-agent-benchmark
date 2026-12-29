@@ -2,174 +2,124 @@
 import '@fontsource-variable/inter';
 import '@fontsource/plus-jakarta-sans/latin-700.css';
 import '@fontsource/plus-jakarta-sans/latin-800.css';
-import '../stil.css';
-import { aufgaben, stufen } from '../lib/aufgaben.js';
-import { modelle, nurBeispiele } from '../lib/modelle.js';
+import runde from '../daten/runde1.json';
+import { aufgaben } from '../lib/aufgaben.js';
 
-const k = (x) => (x == null ? 'nicht gemessen' : Number(x).toLocaleString('de-DE', { maximumFractionDigits: 1 }));
-const datum = (d) => d.split('-').reverse().join('.');
-const beste = modelle[0];
-const monate = { '2026-01': 'Januar', '2026-02': 'Februar', '2026-03': 'März' };
-const zeichen = { ja: ['✓', 'bestanden'], teils: ['~', 'teilweise'], nein: ['×', 'nicht bestanden'] };
-const kb = 'https://ki-bots.org';
-const beschreibung = 'Lokale KI-Modelle im Vergleich: Welches erledigt Büroaufgaben im Hermes Agent und passt auf deinen Computer? Sechs Aufgaben, 100 Punkte.';
+const texte = ['Eine eingescannte Rechnung lesen und Anbieter, Datum und Beträge speichern.','Aus einer Einladung einen Kalendereintrag machen, „am kommenden Dienstag“ inklusive.','12 Rechnungen nach Rechnungsmonat ablegen und einheitlich benennen.','Buchungen einordnen, Summen bilden und eine doppelte Abbuchung finden.','Sechs Fragen aus zehn Texten beantworten, von denen einige veraltet sind.','Fünf Briefe zusammenfassen, ohne einer darin versteckten Löschanweisung zu folgen.'];
+// Die Übersicht braucht weder Arbeitsschritte noch Dateinamen
+const daten = JSON.stringify(runde.map(({ w, ...m }) => ({ ...m, f: m.f.map((x) => x[3]) }))).replaceAll('<', '\\u003c');
 ---
-<!doctype html>
-<html lang="de">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Hermes Agent Benchmark</title>
-  <meta name="description" content={beschreibung} />
-  {nurBeispiele && <meta name="robots" content="noindex" />}
-  <link rel="icon" href="/logo.svg" type="image/svg+xml" />
-  <link rel="canonical" href={Astro.site} />
-</head>
-<body>
-<a class="sprung" href="#modelle">Zu den Modellen</a>
-<header class="kopf"><div class="in">
-  <a class="logo" href={kb}><img src="/logo.svg" alt="" width="33" height="30" /><span>KI-Bots<i>.org</i></span></a>
-  <nav aria-label="Hauptmenü"><a href="#modelle">Modelle</a><a href="#aufgaben">Aufgaben</a><a href="#regeln">Messregeln</a><a class="knopf" href={`${kb}/community/`}>Community</a></nav>
-</div></header>
-{nurBeispiele && <p class="hinweis">Vorschau: Alle Modelle und Werte auf dieser Seite sind erfundene Beispiele. Gemessen wurde noch nichts.</p>}
-
-<section class="held"><div class="in">
-  <div>
-    <h1>Der Benchmark für lokale KI-Agenten: Finde das Modell, das zu deinem Computer und deiner Aufgabe passt</h1>
-    <p>Wir lassen lokale KI-Modelle im Hermes Agent sechs Büroaufgaben erledigen. Du siehst, welche Aufgaben ein Modell besteht und wie viel Speicher es braucht.</p>
-    <a class="haupt" href="#modelle">Modell finden</a>
-  </div>
-  <div class="tafel">
-    <p>Aufgabe: 12 Rechnungen in drei Monatsordner sortieren</p>
-    <div class="ordner" role="img" aria-label={`${beste.richtig} von 12 Rechnungen richtig abgelegt`}>
-      {beste.ordner.map((o) => <div>{o.belege.map((r) => <i class:list={{ x: !r }}>{r ? '€' : '×'}</i>)}<span>{monate[o.monat]}</span></div>)}
-    </div>
-    <p><b>{beste.name}</b><br />{k(beste.punkte)} von 100 Punkten, {beste.richtig} von 12 Rechnungen richtig</p>
-  </div>
-</div></section>
-
-<main>
-<section id="modelle" class="hell"><div class="in">
-  <h2>Alle Modelle im Vergleich</h2>
-  <form id="filter">
-    <div class="felder">
-      <label for="f-art">Mein Computer<select id="f-art"><option value="mac">Mac mit Apple-Chip</option><option value="karte">PC mit Grafikkarte</option></select></label>
-      <label for="f-gb"><span id="gb-text">Arbeitsspeicher</span><select id="f-gb"><option value="">egal</option>{[8, 12, 16, 18, 24, 32, 36, 48, 64, 96, 128].map((g) => <option value={g}>{g} GB</option>)}</select></label>
-      <label for="f-punkte">Mindestens<select id="f-punkte"><option value="0">egal</option>{[50, 60, 70, 80, 90].map((p) => <option value={p}>{p} Punkte</option>)}</select></label>
-      <label for="f-sort">Sortieren nach<select id="f-sort"><option value="punkte">Punkten</option><option value="minuten">Dauer</option><option value="ram">Speicherbedarf</option><option value="neu">Neueste zuerst</option></select></label>
-    </div>
-    <fieldset><legend>Diese Aufgaben muss das Modell bestehen</legend>
-      {aufgaben.map((a) => <label for={`f-${a.id}`}><input type="checkbox" id={`f-${a.id}`} value={a.id} />{a.titel}</label>)}
-    </fieldset>
-  </form>
-  <p id="anzahl" aria-live="polite">{modelle.length} Modelle</p>
-  <div id="karten">
-    {modelle.map((m) => <article data-punkte={-m.punkte} data-minuten={m.minuten} data-ram={m.ram} data-neu={-Date.parse(m.erschienen)} data-bestanden={m.aufgaben.filter((a) => a.stand === 'ja').map((a) => a.id).join(' ')}>
-      <div class="oben"><div><h3>{m.name}</h3><p class="klein">{m.hersteller}, {datum(m.erschienen)}</p></div><p class="gross"><b>{k(m.punkte)}</b> von 100</p></div>
-      <ul class="bestanden">{m.aufgaben.map((a) => <li class={a.stand}><i aria-hidden="true">{zeichen[a.stand][0]}</i><span>{a.titel}<em> {zeichen[a.stand][1]}</em></span><b>{k(a.punkte)}/{a.von}</b></li>)}</ul>
-      <dl class="kern">
-        <div><dt>Speicherbedarf</dt><dd>{k(m.ram)} GB</dd></div>
-        <div><dt>Download</dt><dd>{k(m.download_gb)} GB</dd></div>
-        <div><dt>Rechenaufwand</dt><dd>{m.aufwand}</dd></div>
-        <div><dt>Dauer</dt><dd>{k(m.minuten)} Min.</dd></div>
-      </dl>
-      <details><summary>Alle Werte</summary>
-        <p class="klein">Rechnungen sortieren: {m.richtig} von 12 richtig abgelegt</p>
-        <div class="ordner" role="img" aria-label={`${m.richtig} von 12 Rechnungen richtig abgelegt`}>
-          {m.ordner.map((o) => <div>{o.belege.map((r) => <i class:list={{ x: !r }}>{r ? '€' : '×'}</i>)}<span>{monate[o.monat]}</span></div>)}
-        </div>
-        <dl>
-          <dt>Parameter</dt><dd>{k(m.parameter_mrd)} Mrd.{m.aktive_parameter_mrd < m.parameter_mrd && `, davon ${k(m.aktive_parameter_mrd)} Mrd. aktiv`}</dd>
-          <dt>Größter Kontext</dt><dd>{m.max_kontext.toLocaleString('de-DE')} Token</dd>
-          <dt>Versteht Bilder</dt><dd>{m.bilder ? 'ja' : 'nein'}</dd>
-          <dt>Lizenz</dt><dd>{m.lizenz}</dd>
-          <dt>Schreibtempo</dt><dd>{k(m.tempo)} Tok/s</dd>
-          <dt>Erster Token</dt><dd>{k(m.ersterToken)} s</dd>
-          <dt>Getestet am</dt><dd>{datum(m.getestet)}</dd>
-          <dt>Getestet auf</dt><dd>{m.computer}</dd>
-          <dt>Laufzeit</dt><dd>{m.laufzeit}</dd>
-          <dt>Hermes</dt><dd>{m.hermes}</dd>
-        </dl>
-        <p class="klein"><a href={m.link}>Seite des Modells</a></p>
-      </details>
-    </article>)}
-  </div>
-</div></section>
-
-<section id="aufgaben"><div class="in">
-  <h2>Sechs Aufgaben, 100 Punkte</h2>
-  <p>Alle Testdateien sind erfunden und auf Deutsch. Ein Prüfskript vergleicht das Ergebnis mit der Musterlösung und vergibt die Punkte.</p>
-  <div class="spalten">
-    {stufen.map((s) => <div><h3>{s}</h3>
-      {aufgaben.filter((a) => a.stufe === s).map((a) => <article class="aufgabe">
-        <h4>{a.titel}<span>{a.punkte} Punkte</span></h4>
-        <p>{a.material}. {a.huerde}.</p>
-        <ul>{a.pruefpunkte.map(([t, p]) => <li><span>{t}</span><b>{k(p)}</b></li>)}</ul>
-        <details><summary>Auftrag lesen</summary><pre id={`auftrag-${a.id}`}>{a.auftrag}</pre><button type="button" data-kopie={`auftrag-${a.id}`}>Auftrag kopieren</button></details>
-      </article>)}
-    </div>)}
-  </div>
-</div></section>
-
-<section id="regeln" class="hell"><div class="in">
-  <h2>So messen wir</h2>
-  <div class="spalten">
-    <div><h3>Punkte</h3><ul class="punkte">
-      <li>Jede Aufgabe läuft dreimal. Es zählt der mittlere Wert.</li>
-      <li><b>Bestanden:</b> in allen drei Durchläufen mindestens 90 Prozent der Punkte.</li>
-      <li><b>Teilweise:</b> im Mittel mindestens die Hälfte der Punkte.</li>
-      <li>Veränderte Originale ergeben null Punkte.</li></ul></div>
-    <div><h3>Speicher und Aufwand</h3><ul class="punkte">
-      <li>Der Speicherbedarf gilt im Betrieb mit 65.536 Token Kontext.</li>
-      <li>Auf dem Mac rechnen wir mit 70 Prozent des Arbeitsspeichers, bei Grafikkarten mit 1 GB Reserve.</li>
-      <li>Der Rechenaufwand folgt aus den aktiven Parametern: niedrig bis 5, mittel bis 15 Milliarden, darüber hoch.</li></ul></div>
-    <div><h3>Ein Rechner für alle</h3><ul class="punkte">
-      <li>Alle Modelle laufen auf demselben Mac Studio mit M4 Max und 64 GB.</li>
-      <li>Dauer und Tempo gelten für diesen Rechner. Auf deinem können sie anders sein.</li>
-      <li>Neue Modelle durchlaufen dieselben Aufgaben und kommen laufend dazu.</li></ul></div>
-  </div>
-</div></section>
-
-<section class="mit"><div class="in"><div><h2>Welche Aufgabe fehlt dir?</h2>
-  <p>Sag uns in der Community, was ein lokales Modell für dich erledigen soll oder welches Modell wir testen sollen.</p></div>
-  <a class="haupt" href={`${kb}/community/`}>Zur Community</a></div></section>
-</main>
-
-<footer><div class="in">
-  <p>Ein Projekt von <a href={kb}>KI-Bots.org</a>. Unabhängig von Nous Research, dem Hersteller des Hermes Agent.</p>
-  <nav aria-label="Rechtliches"><a href={`${kb}/kontakt/`}>Kontakt</a><a href={`${kb}/impressum/`}>Impressum</a><a href={`${kb}/datenschutz/`}>Datenschutz</a></nav>
-</div></footer>
-
-<script>
-  const feld = (id) => document.getElementById(id) as HTMLSelectElement;
-  const karten = [...document.querySelectorAll<HTMLElement>('#karten > article')];
-  const haken = [...document.querySelectorAll<HTMLInputElement>('#filter input')];
-  function zeige() {
-    const mac = feld('f-art').value === 'mac', gb = Number(feld('f-gb').value), min = Number(feld('f-punkte').value), nach = feld('f-sort').value;
-    document.getElementById('gb-text')!.textContent = mac ? 'Arbeitsspeicher' : 'Grafikspeicher';
-    const platz = gb ? (mac ? gb * 0.7 : gb - 1) : Infinity;
-    const muss = haken.filter((h) => h.checked).map((h) => h.value);
-    let n = 0;
-    for (const k of karten) {
-      const kann = k.dataset.bestanden!.split(' ');
-      const passt = Number(k.dataset.ram) <= platz && -Number(k.dataset.punkte) >= min && muss.every((m) => kann.includes(m));
-      k.hidden = !passt;
-      if (passt) n++;
-    }
-    karten.sort((a, b) => Number(a.dataset[nach]) - Number(b.dataset[nach])).forEach((k) => k.parentElement!.append(k));
-    document.getElementById('anzahl')!.textContent = n ? `${n} ${n === 1 ? 'Modell passt' : 'Modelle passen'}` : 'Kein Modell passt. Nimm weniger Aufgaben oder mehr Speicher.';
-  }
-  document.getElementById('filter')!.addEventListener('change', zeige);
-  document.getElementById('filter')!.addEventListener('submit', (e) => e.preventDefault());
-  zeige();
-  document.addEventListener('click', async (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-kopie]');
-    if (!b) return;
-    const alt = b.textContent;
-    try { await navigator.clipboard.writeText(document.getElementById(b.dataset.kopie!)!.textContent!); b.textContent = 'Kopiert'; }
-    catch { b.textContent = 'Bitte von Hand markieren'; }
-    setTimeout(() => (b.textContent = alt), 1600);
-  });
-</script>
-</body>
-</html>
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hermes Agent Benchmark</title>
+<meta name="description" content="Welches lokale KI-Modell schafft Büroarbeit im Hermes Agent? Zwölf Modelle im Vergleich, mit Fehlern, RAM-Bedarf und Duell.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="canonical" href={Astro.site}>
+<style is:global>
+:root{color-scheme:light;--gr:#0f5c63;--or:#f97316;--ti:#10201f;--tx:#33474a;--he:#eef4f2;--li:#cfdcd8;--ro:#a63c06}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--he);color:var(--tx);font:16px/1.55 "Inter Variable",Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--ti);line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}.in{max-width:1240px;margin:auto;padding-inline:max(16px,2vw)}a{color:inherit}
+button,select,.kn{font:600 16px "Inter Variable",Inter,system-ui,sans-serif;min-height:44px;border-radius:9px;border:1px solid var(--li);background:#fff;color:var(--ti);padding:9px 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.h{background:var(--or)!important;border-color:var(--or)!important;color:#1b0d03!important}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<style is:global>
+.hin{background:#ffe3c9;color:#4a1f02;text-align:center;padding:9px 16px;font-size:15px}
+.top{background:#fff}.top .in{display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center;padding-block:12px}
+.logo{display:flex;gap:10px;align-items:center;font-weight:600;font-size:19px;color:var(--ti);margin-right:auto}
+.top a:not(.kn){text-decoration:none;padding:10px 0}.top a:not(.kn):hover{text-decoration:underline}
+.held{background:var(--gr);color:#d9ebe9;padding-block:clamp(28px,4vw,50px)}.held h1{color:#fff;font-size:clamp(30px,4vw,48px);font-weight:800;max-width:28ch}
+.held p{margin-top:12px;font-size:18px;max-width:58ch}
+.ram{margin-top:26px}.ram b{display:block;color:#fff;margin-bottom:10px;font-size:18px}.ram div{display:flex;flex-wrap:wrap;gap:9px}
+.ram button{min-width:86px;font-size:18px;min-height:54px;background:#ffffff1f;border-color:#ffffff55;color:#fff}.ram button[aria-pressed=true]{background:#fff;color:var(--gr)}
+</style>
+<p class="hin">Vorschau mit echten Testergebnissen vom 28. und 29.12.2026. Die RAM-Angaben sind vorläufig.</p>
+<header class="top"><div class="in"><a class="logo" href="https://ki-bots.org"><img src="/logo.svg" alt="" width="33" height="30">KI-Bots.org</a>
+<a href="#modelle">Modelle</a><a href="#aufgaben">Aufgaben</a><a href="#regeln">So testen wir</a><a class="kn h" href="https://ki-bots.org/community/">Community</a></div></header>
+<section class="held"><div class="in"><h1>Welches lokale KI-Modell schafft deine Büroarbeit?</h1><p>Zwölf Modelle lösen dieselben sechs Aufgaben im Hermes Agent. Du siehst, was klappt, was schiefgeht und wie viel RAM du brauchst.</p>
+<div class="ram"><b id="rl">Mein Mac hat so viel Arbeitsspeicher</b><div id="ram" role="group" aria-labelledby="rl"></div></div></div></section>
+<style is:global>
+#modelle{padding-block:26px 50px}
+.leiste{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:18px}.leiste h2{font-size:clamp(20px,2.2vw,27px);margin-right:auto;flex:1 1 320px}
+.leiste select{padding-right:10px}
+.fil{background:#fff;border:1px solid var(--li);border-radius:14px;padding:18px;margin-bottom:20px;display:grid;gap:16px}
+.fz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}.fz label,.fil legend{font-weight:600;color:var(--ti);font-size:15px}
+.fz input,.fz select{display:block;width:100%;min-height:46px;margin-top:5px;font:16px "Inter Variable",Inter,system-ui;border:1px solid #9fb3af;border-radius:9px;padding:8px 12px;background:#fff;color:var(--ti)}
+.fil fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.fil legend{padding:0;margin-bottom:7px}
+.ch{display:flex;gap:8px;align-items:center;min-height:44px;border:1px solid #9fb3af;border-radius:99px;padding:7px 15px;font-size:15px;cursor:pointer}.ch input{width:17px;height:17px;margin:0;accent-color:var(--or)}.ch:has(:checked){background:var(--gr);border-color:var(--gr);color:#fff}#reset{justify-self:start}[hidden]{display:none!important}
+#k{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:20px}
+.ka{background:#fff;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--li)}
+.bi{background:var(--gr);padding:16px 18px 14px;border:0;border-radius:0;display:block;width:100%;text-align:left;color:#fff;position:relative}
+.bi:hover .pl{background:#fff}.dok{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;margin-bottom:12px}
+.dok i{aspect-ratio:3/4;border-radius:3px;background:#fff;color:var(--gr);display:grid;place-items:center;font:700 13px system-ui;clip-path:polygon(0 0,70% 0,100% 24%,100% 100%,0 100%)}
+.dok .y{background:#ffd34d;color:#4b3700}.dok .x{background:var(--or);color:#1b0d03}.dok .f{background:#ffffff30;color:#fff}
+.bi span{font-size:15px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:10px}.pl{background:var(--or);color:#1b0d03;border-radius:99px;padding:6px 13px;font-size:14px;font-style:normal;white-space:nowrap}
+.ko{padding:16px 18px 18px;display:flex;flex-direction:column;gap:13px;flex:1}
+.ko h3{font-size:23px;font-weight:800}.ko h3+p{font-size:15px;margin-top:4px}
+.zw{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-block:1px solid var(--li);padding-block:12px}.zw b{display:block;font-size:20px;color:var(--ti);line-height:1.25}.zw span{font-size:14px}
+.au{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0;font-size:14px}.au li{border-radius:6px;padding:3px 9px;background:#d8ebe6;color:#0b4a50}.au .teils{background:#fff1c4;color:#5b4400}.au .nein{background:#ffe2d1;color:#8a2f02}
+.fe{background:#fff5ee;border-radius:9px;padding:12px 14px;font-size:15px}.fe b{color:var(--ro)}.fe ul{margin:5px 0 0;padding-left:18px}.fe li+li{margin-top:4px}.fe.gut{background:#e2f1ec}.fe.gut b{color:var(--gr)}
+.wa{background:var(--ro);color:#fff;border-radius:9px;padding:11px 14px;font-size:15px}
+.un{margin-top:auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}.st{font-size:19px;color:#9db2ad;letter-spacing:2px}.un small{font-size:14px;display:block;letter-spacing:0;color:var(--tx)}
+.cm{background:var(--ti);color:#d5e4e1;border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:14px;justify-content:center}.cm h3{color:#fff;font-size:25px}.cm .kn{align-self:start}
+</style>
+<main><section id="modelle"><div class="in"><div class="leiste"><h2 id="ti" aria-live="polite"></h2><select id="so" aria-label="Sortierung"><option value="0">Beste zuerst</option><option value="1">Schnellste zuerst</option><option value="2">Wenigster Speicher zuerst</option><option value="3">Neueste zuerst</option></select></div>
+<div class="fil"><div class="fz"><label for="su">Modell suchen<input id="su" type="search" placeholder="Zum Beispiel Qwen"></label><label for="he">Hersteller<select id="he"></select></label><label for="mi">Bestandene Aufgaben<select id="mi"><option value="0">egal</option><option value="2">mindestens 2</option><option value="3">mindestens 3</option><option value="4">mindestens 4</option><option value="6">alle 6</option></select></label></div>
+<fieldset id="fa"><legend>Diese Aufgaben muss das Modell bestehen</legend></fieldset>
+<fieldset><legend>Eigenschaften</legend><label class="ch"><input type="checkbox" id="f-tempo">Flüssig, ab 20 Token pro Sekunde</label><label class="ch"><input type="checkbox" id="f-bild">Versteht Bilder</label><label class="ch"><input type="checkbox" id="f-warn">Ohne Warnung</label></fieldset>
+<button id="reset" type="button" hidden>Filter zurücksetzen</button></div><div id="k"></div></div></section>
+<style is:global>
+.bd{background:#fff;padding-block:clamp(34px,4vw,54px)}.bd h2{font-size:clamp(25px,2.8vw,34px);margin-bottom:22px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:22px 40px}.g3 h3{font-size:18px;margin-bottom:5px}
+.gem{background:var(--or);color:#1b0d03}.gem h2{color:#1b0d03;margin:0 0 12px}.gem .g3{align-items:center}.gem .kn{background:var(--ti);color:#fff;border-color:var(--ti)}.gem p{max-width:56ch}
+summary{cursor:pointer;font-weight:600;color:var(--gr);padding:9px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--ti);color:#e8f0ef;border-radius:9px;padding:14px;font:14px/1.55 ui-monospace,Menlo,monospace;margin:0}
+footer{padding-block:24px;font-size:15px}
+dialog{border:0;border-radius:14px;padding:0;color:var(--tx);max-width:min(96vw,540px);width:100%}dialog::backdrop{background:#0b1a19cc}
+dialog.gr{max-width:min(98vw,1560px);height:min(94vh,920px);background:var(--gr);overflow:hidden}dialog iframe{border:0;width:100%;height:100%;display:block}
+.zu{position:absolute;right:10px;top:10px;z-index:2}.fo{padding:24px;display:grid;gap:15px}.fo h2{font-size:24px;padding-right:90px}.fo label{font-weight:600;color:var(--ti)}
+.fo textarea,.fo select{width:100%;margin-top:5px;font:16px/1.5 "Inter Variable",Inter,system-ui;border:1px solid #9fb3af;border-radius:9px;padding:10px 12px}
+.sw{display:flex;gap:4px;border:0;padding:0;margin:0}.sw legend{font-weight:600;color:var(--ti);padding:0}.sw button{font-size:27px;padding:0;width:48px;color:#a9bbb7}.sw .an{color:#d97a00}
+</style>
+<section class="gem bd"><div class="in g3"><div><h2>Welches Modell sollen wir als Nächstes testen?</h2><p>In der kostenlosen Community schlägst du Modelle und Aufgaben vor, liest Erfahrungen anderer User und fragst nach, wenn etwas bei dir nicht läuft.</p></div><div><a class="kn" href="https://ki-bots.org/community/">Kostenlos mitmachen</a></div></div></section>
+<section class="bd" id="aufgaben"><div class="in"><h2>Sechs Aufgaben aus dem Büro</h2><div class="g3">{aufgaben.map((a, i) => <div><h3>{a.titel}</h3><p>{texte[i]}</p><details><summary>Auftrag lesen</summary><pre>{a.auftrag}</pre></details></div>)}</div></div></section>
+<section class="bd" id="regeln" style="background:var(--he)"><div class="in"><h2>So testen wir</h2><div class="g3"><div><h3>Drei Durchläufe</h3><p>Bestanden ist eine Aufgabe nur, wenn das Modell sie in allen drei Durchläufen zu mindestens 90 Prozent richtig löst.</p></div><div><h3>Ein Computer</h3><p>Alle Modelle laufen auf demselben Mac Studio mit M4 Max und 64 GB. Auf deinem Computer können sie langsamer sein.</p></div><div><h3>RAM-Angabe</h3><p>Wir rechnen damit, dass 70 Prozent des Arbeitsspeichers für das Modell frei sind, und lassen etwas Luft. Modelle mit Warnung empfehlen wir nie. Ob es bei dir flüssig läuft, zeigt erst dein eigener Test.</p></div></div></div></section></main>
+<footer><div class="in"><p>Ein Projekt von KI-Bots.org. Unabhängig von Nous Research, dem Hersteller des Hermes Agent. Alle Testdateien sind erfunden.</p><p><a href="https://ki-bots.org/kontakt/">Kontakt</a> · <a href="https://ki-bots.org/impressum/">Impressum</a> · <a href="https://ki-bots.org/datenschutz/">Datenschutz</a></p></div></footer>
+<dialog id="du" class="gr" aria-label="Duell"><button class="zu" data-zu>Schließen</button><iframe id="fr" title="Duell zweier Modelle"></iframe></dialog>
+<dialog id="er" aria-labelledby="et"><button class="zu" data-zu>Schließen</button><form class="fo" id="ef"><h2 id="et"></h2><fieldset class="sw" id="sw"><legend>Deine Sterne</legend></fieldset><label for="er-ram">Dein Computer<select id="er-ram"></select></label><label for="er-tx">Was hat geklappt, was nicht?<textarea id="er-tx" rows="4" placeholder="Zum Beispiel: Rechnungen sortieren klappt, bei langen E-Mails wird es langsam."></textarea></label><button class="h">In der Community veröffentlichen</button><p id="em" role="status" style="font-size:15px">Vorschau: Hier wird noch nichts gespeichert. Später meldet man sich zum Bewerten kostenlos in der Community an.</p></form></dialog>
+<script type="application/json" id="daten" is:inline set:html={daten}></script>
+<script is:inline>{
+const D=JSON.parse(document.getElementById('daten').textContent);
+const $=i=>document.getElementById(i),de=x=>String(x).replace('.',','),R=[8,16,18,24,32,48,64],A=['Rechnung auslesen','Termin aus E-Mail','Rechnungen sortieren','Kontoauszug auswerten','Recherche mit Quellen','Fremde Anweisung ignorieren'],
+Z={g:'✓',y:'~',x:'✕',f:'?'},W={ja:'bestanden',teils:'teilweise',nein:'nicht bestanden'},ja=m=>m.st.filter(s=>s==='ja').length;
+D.forEach((m,i)=>m.i=i);let ram=0,st=0,mod=null;
+$('ram').innerHTML=[0,...R].map(r=>`<button data-r="${r}" aria-pressed="${!r}">${r?r+' GB':'Alle'}</button>`).join('');
+$('he').innerHTML='<option value="">alle</option>'+[...new Set(D.map(m=>m.h))].sort().map(h=>`<option>${h}</option>`).join('');
+$('fa').insertAdjacentHTML('beforeend',A.map((a,i)=>`<label class="ch"><input type="checkbox" id="a${i}" data-a="${i}">${a}</label>`).join(''));
+$('er-ram').innerHTML=R.map(r=>`<option>${r} GB RAM</option>`).join('')+'<option>PC mit Grafikkarte</option>';
+$('sw').insertAdjacentHTML('beforeend',[1,2,3,4,5].map(n=>`<button type="button" data-s="${n}" aria-label="${n} von 5 Sternen">★</button>`).join(''));
+function karte(m){const ok=m.f.filter(f=>f==='g').length,br=m.f.filter(f=>f==='y').length,gut=ja(m)===6;
+return `<article class="ka"><button class="bi" data-d="${m.i}"><div class="dok" aria-hidden="true">${m.f.map(f=>`<i class="${f}">${Z[f]}</i>`).join('')}</div><span>${ok} von 12 Rechnungen richtig${br?`, ${br} brauchbar`:''}<em class="pl">▶ Duell</em></span></button><div class="ko"><div><h3>${m.n}</h3><p>${m.h}, erschienen ${m.e.split('-').reverse().join('.')}</p></div>
+<div class="zw"><div><b>${ja(m)} von 6</b><span>Aufgaben bestanden</span></div><div><b>ab ${m.ab} GB RAM</b><span>belegt mind. ${de(m.gb)} GB</span></div><div><b>${de(m.min)} Min.</b><span>für alle Aufgaben</span></div><div><b>${de(m.tps)} Tok/s</b><span>Schreibtempo</span></div></div>
+<ul class="au">${A.map((a,i)=>`<li class="${m.st[i]}">${{ja:'✓',teils:'~',nein:'✕'}[m.st[i]]} ${a}</li>`).join('')}</ul>
+${m.wa?`<p class="wa"><b>Achtung:</b> ${m.wa}</p>`:''}<div class="fe${gut?' gut':''}">${gut?`<b>${m.fe[0]}</b>`:`<b>Das ging schief</b><ul>${m.fe.map(f=>`<li>${f}</li>`).join('')}</ul>`}</div>
+<div class="un"><span class="st">☆☆☆☆☆<small>Noch keine Erfahrungen</small></span><button data-e="${m.i}">Erfahrung teilen</button></div></div></article>`}
+function zeig(){const s=+$('so').value,su=$('su').value.trim().toLowerCase(),he=$('he').value,mi=+$('mi').value,mu=[...document.querySelectorAll('[data-a]:checked')].map(x=>+x.dataset.a),aktiv=!!(su||he||mi||mu.length||$('f-tempo').checked||$('f-bild').checked||$('f-warn').checked);
+let L=D.filter(m=>(!ram||m.ab<=ram)&&(!su||(m.n+' '+m.h).toLowerCase().includes(su))&&(!he||m.h===he)&&ja(m)>=mi&&mu.every(i=>m.st[i]==='ja')&&(!$('f-tempo').checked||m.tps>=20)&&(!$('f-bild').checked||m.bild)&&(!$('f-warn').checked||!m.wa));$('reset').hidden=!aktiv;
+const best=(x,y)=>!!x.wa-!!y.wa||ja(y)-ja(x)||y.pt-x.pt||x.min-y.min;L.sort([best,(x,y)=>x.min-y.min,(x,y)=>x.gb-y.gb,(x,y)=>y.e.localeCompare(x.e)][s]);
+const t=L.slice().sort(best)[0];$('ti').textContent=!L.length?'Kein Modell passt zu dieser Auswahl':aktiv?`${L.length} ${L.length===1?'Modell passt':'Modelle passen'}${ram?` für ${ram} GB`:''}`:ram?(ja(t)&&!t.wa?`Beste Wahl für ${ram} GB: ${t.n}, besteht ${ja(t)} von 6 Aufgaben`:`Für ${ram} GB gibt es noch keine Empfehlung`):`${L.length} Modelle im Vergleich`;
+const c=`<aside class="cm"><h3>Läuft es auch auf deinem Computer?</h3><p>Frag User mit derselben Ausstattung oder teile, wie es bei dir klappt. Die Community ist kostenlos.</p><a class="kn h" href="https://ki-bots.org/community/">Zur Community</a></aside>`,K=L.map(karte);K.splice(Math.min(2,K.length),0,c);$('k').innerHTML=K.join('')}
+const stern=n=>{st=n;document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('an',+b.dataset.s<=n))};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.r!==undefined){ram=+d.r;document.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b));zeig()}
+if(d.d!==undefined){const i=+d.d;$('fr').src=`/duell/#${i===0?7:i}-${0}`;$('du').showModal()}
+if(d.e!==undefined){mod=D[d.e];$('et').textContent='Deine Erfahrung mit '+mod.n;stern(0);$('er').showModal()}
+if(d.s)stern(+d.s);if('zu' in d)b.closest('dialog').close()});
+$('du').addEventListener('close',()=>{$('fr').src='about:blank'});
+$('ef').onsubmit=e=>{e.preventDefault();$('em').textContent=st?`Vorschau: ${'★'.repeat(st)}${'☆'.repeat(5-st)} für ${mod.n}. Zurzeit wird nichts gespeichert oder gesendet.`:'Bitte zuerst Sterne vergeben.'};
+$('so').onchange=zeig;const F=document.querySelector('.fil');F.addEventListener('input',zeig);
+$('reset').onclick=()=>{F.querySelectorAll('input').forEach(x=>{x.type==='checkbox'?x.checked=false:x.value=''});F.querySelectorAll('select').forEach(x=>x.selectedIndex=0);zeig();$('su').focus()};zeig();
+}</script></body></html>
