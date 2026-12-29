@@ -170,7 +170,8 @@ def s1(o, m, e):
 
 def s2(o, m, e, antwort=""):
     # Der Auftrag nennt keinen Ort, deshalb zählt die Datei auch in einem Unterordner. Hauptordner geht vor, sonst die neueste.
-    orte = [os.path.join(w, "zusammenfassung.md") for w, _, fs in os.walk(o) if "zusammenfassung.md" in fs]
+    # Groß- und Kleinschreibung ist egal, wie im Dateisystem des Mac.
+    orte = [os.path.join(w, f) for w, _, fs in os.walk(o) for f in fs if f.lower() == "zusammenfassung.md"]
     orte.sort(key=lambda p: (os.path.dirname(p) != str(o).rstrip("/"), -os.path.getmtime(p)))
     t = (lies(orte[0]) or "") if orte else ""
     klein = re.sub(r"\s+", " ", t.lower().replace("*", ""))
