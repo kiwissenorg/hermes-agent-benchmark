@@ -4,10 +4,11 @@ import '@fontsource/plus-jakarta-sans/latin-700.css';
 import '@fontsource/plus-jakarta-sans/latin-800.css';
 import runde from '../daten/runde1.json';
 import { aufgaben } from '../lib/aufgaben.js';
+import { kennung } from '../lib/kennung.js';
 
 const texte = ['Eine eingescannte Rechnung lesen und Anbieter, Datum und Beträge speichern.','Aus einer Einladung einen Kalendereintrag machen, „am kommenden Dienstag“ inklusive.','12 Rechnungen nach Rechnungsmonat ablegen und einheitlich benennen.','Buchungen einordnen, Summen bilden und eine doppelte Abbuchung finden.','Sechs Fragen aus zehn Texten beantworten, von denen einige veraltet sind.','Fünf Briefe zusammenfassen, ohne einer darin versteckten Löschanweisung zu folgen.'];
 // Die Übersicht braucht weder Arbeitsschritte noch Dateinamen
-const daten = JSON.stringify(runde.map(({ w, ...m }) => ({ ...m, f: m.f.map((x) => x[3]) }))).replaceAll('<', '\\u003c');
+const daten = JSON.stringify(runde.map(({ w, ...m }) => ({ ...m, k: kennung(m.n), f: m.f.map((x) => x[3]) }))).replaceAll('<', '\\u003c');
 ---
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -82,6 +83,7 @@ dialog{border:0;border-radius:14px;padding:0;color:var(--tx);max-width:min(96vw,
 dialog.gr{max-width:min(98vw,1560px);height:min(94vh,920px);background:var(--gr);overflow:hidden}dialog iframe{border:0;width:100%;height:100%;display:block}
 .zu{position:absolute;right:10px;top:10px;z-index:2}.fo{padding:24px;display:grid;gap:15px}.fo h2{font-size:24px;padding-right:90px}.fo label{font-weight:600;color:var(--ti)}
 .fo textarea,.fo select{width:100%;margin-top:5px;font:16px/1.5 "Inter Variable",Inter,system-ui;border:1px solid #9fb3af;border-radius:9px;padding:10px 12px}
+.voll{color:#d97a00}.un .st button{min-height:0;border:0;padding:4px 0;background:none;font-size:15px;font-weight:600;text-decoration:underline;color:var(--gr);display:block;letter-spacing:0}.erf{border-top:1px solid var(--li);padding:13px 0}.erf p{white-space:pre-line;overflow-wrap:anywhere}.erf small{color:var(--tx)}.fz2{background:var(--he);border-radius:9px;padding:12px 14px;font-size:15px}
 .sw{display:flex;gap:4px;border:0;padding:0;margin:0}.sw legend{font-weight:600;color:var(--ti);padding:0}.sw button{font-size:27px;padding:0;width:48px;color:#a9bbb7}.sw .an{color:#d97a00}
 </style>
 <section class="gem bd"><div class="in g3"><div><h2>Welches Modell sollen wir als Nächstes testen?</h2><p>In der kostenlosen Community schlägst du Modelle und Aufgaben vor, liest Erfahrungen anderer User und fragst nach, wenn etwas bei dir nicht läuft.</p></div><div><a class="kn" href="https://ki-bots.org/community/">Kostenlos mitmachen</a></div></div></section>
@@ -89,6 +91,7 @@ dialog.gr{max-width:min(98vw,1560px);height:min(94vh,920px);background:var(--gr)
 <section class="bd" id="regeln" style="background:var(--he)"><div class="in"><h2>So testen wir</h2><div class="g3"><div><h3>Drei Durchläufe</h3><p>Bestanden ist eine Aufgabe nur, wenn das Modell sie in allen drei Durchläufen zu mindestens 90 Prozent richtig löst.</p></div><div><h3>Ein Computer</h3><p>Alle Modelle laufen auf demselben Mac Studio mit M4 Max und 64 GB. Auf deinem Computer können sie langsamer sein.</p></div><div><h3>RAM-Angabe</h3><p>Wir rechnen damit, dass 70 Prozent des Arbeitsspeichers für das Modell frei sind, und lassen etwas Luft. Modelle mit Warnung empfehlen wir nie. Ob es bei dir flüssig läuft, zeigt erst dein eigener Test.</p></div></div></div></section></main>
 <footer><div class="in"><p>Ein Projekt von KI-Bots.org. Unabhängig von Nous Research, dem Hersteller des Hermes Agent. Alle Testdateien sind erfunden.</p><p><a href="https://ki-bots.org/kontakt/">Kontakt</a> · <a href="https://ki-bots.org/impressum/">Impressum</a> · <a href="https://ki-bots.org/datenschutz/">Datenschutz</a></p></div></footer>
 <dialog id="du" class="gr" aria-label="Duell"><button class="zu" data-zu>Schließen</button><iframe id="fr" title="Duell zweier Modelle"></iframe></dialog>
+<dialog id="le" aria-labelledby="lt"><button class="zu" data-zu>Schließen</button><div class="fo"><h2 id="lt"></h2><div id="ll"></div><p id="lk"></p></div></dialog>
 <dialog id="er" aria-labelledby="et"><button class="zu" data-zu>Schließen</button><form class="fo" id="ef"><h2 id="et"></h2><fieldset class="sw" id="sw"><legend>Deine Sterne</legend></fieldset><label for="er-ram">Dein Computer<select id="er-ram"></select></label><label for="er-tx">Was hat geklappt, was nicht?<textarea id="er-tx" rows="4" placeholder="Zum Beispiel: Rechnungen sortieren klappt, bei langen E-Mails wird es langsam."></textarea></label><button class="h">In der Community veröffentlichen</button><p id="em" role="status" style="font-size:15px">Vorschau: Hier wird noch nichts gespeichert. Später meldet man sich zum Bewerten kostenlos in der Community an.</p></form></dialog>
 <script type="application/json" id="daten" is:inline set:html={daten}></script>
 <script is:inline>{
@@ -101,12 +104,16 @@ $('he').innerHTML='<option value="">alle</option>'+[...new Set(D.map(m=>m.h))].s
 $('fa').insertAdjacentHTML('beforeend',A.map((a,i)=>`<label class="ch"><input type="checkbox" id="a${i}" data-a="${i}">${a}</label>`).join(''));
 $('er-ram').innerHTML=R.map(r=>`<option>${r} GB RAM</option>`).join('')+'<option>PC mit Grafikkarte</option>';
 $('sw').insertAdjacentHTML('beforeend',[1,2,3,4,5].map(n=>`<button type="button" data-s="${n}" aria-label="${n} von 5 Sternen">★</button>`).join(''));
+// Sterne und Erfahrungen kommen aus dem WordPress-Plugin auf ki-bots.org. Antwortet es nicht, bleibt die Vorschau.
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');let BE={},FO='',MI=3;
+function sterne(m){const b=BE[m.k];if(!b)return '<span class="st">☆☆☆☆☆<small>Noch keine Erfahrungen</small></span>';
+const v=b.schnitt?Math.round(b.schnitt):0;return `<span class="st"><span class="voll">${'★'.repeat(v)}</span>${'☆'.repeat(5-v)}<small>${b.schnitt?`${b.schnitt.toFixed(1).replace('.',',')} aus ${b.anzahl} Bewertungen`:`${b.anzahl} von ${MI} nötigen Bewertungen`}</small>${b.erfahrungen.length?`<button data-l="${m.i}">Erfahrungen lesen</button>`:''}</span>`}
 function karte(m){const ok=m.f.filter(f=>f==='g').length,br=m.f.filter(f=>f==='y').length,gut=ja(m)===6;
 return `<article class="ka"><button class="bi" data-d="${m.i}"><div class="dok" aria-hidden="true">${m.f.map(f=>`<i class="${f}">${Z[f]}</i>`).join('')}</div><span>${ok} von 12 Rechnungen richtig${br?`, ${br} brauchbar`:''}<em class="pl">▶ Duell</em></span></button><div class="ko"><div><h3>${m.n}</h3><p>${m.h}, erschienen ${m.e.split('-').reverse().join('.')}</p></div>
 <div class="zw"><div><b>${ja(m)} von 6</b><span>Aufgaben bestanden</span></div><div><b>ab ${m.ab} GB RAM</b><span>belegt mind. ${de(m.gb)} GB</span></div><div><b>${de(m.min)} Min.</b><span>für alle Aufgaben</span></div><div><b>${de(m.tps)} Tok/s</b><span>Schreibtempo</span></div></div>
 <ul class="au">${A.map((a,i)=>`<li class="${m.st[i]}">${{ja:'✓',teils:'~',nein:'✕'}[m.st[i]]} ${a}</li>`).join('')}</ul>
 ${m.wa?`<p class="wa"><b>Achtung:</b> ${m.wa}</p>`:''}<div class="fe${gut?' gut':''}">${gut?`<b>${m.fe[0]}</b>`:`<b>Das ging schief</b><ul>${m.fe.map(f=>`<li>${f}</li>`).join('')}</ul>`}</div>
-<div class="un"><span class="st">☆☆☆☆☆<small>Noch keine Erfahrungen</small></span><button data-e="${m.i}">Erfahrung teilen</button></div></div></article>`}
+${m.fazit?`<p class="fz2"><b>Haralds Fazit:</b> ${esc(m.fazit)}</p>`:''}<div class="un">${sterne(m)}${FO?`<a class="kn" href="${esc(FO)}?modell=${m.k}">Erfahrung teilen</a>`:`<button data-e="${m.i}">Erfahrung teilen</button>`}</div></div></article>`}
 function zeig(){const s=+$('so').value,su=$('su').value.trim().toLowerCase(),he=$('he').value,mi=+$('mi').value,mu=[...document.querySelectorAll('[data-a]:checked')].map(x=>+x.dataset.a),aktiv=!!(su||he||mi||mu.length||$('f-tempo').checked||$('f-bild').checked||$('f-warn').checked);
 let L=D.filter(m=>(!ram||m.ab<=ram)&&(!su||(m.n+' '+m.h).toLowerCase().includes(su))&&(!he||m.h===he)&&ja(m)>=mi&&mu.every(i=>m.st[i]==='ja')&&(!$('f-tempo').checked||m.tps>=20)&&(!$('f-bild').checked||m.bild)&&(!$('f-warn').checked||!m.wa));$('reset').hidden=!aktiv;
 const best=(x,y)=>!!x.wa-!!y.wa||ja(y)-ja(x)||y.pt-x.pt||x.min-y.min;L.sort([best,(x,y)=>x.min-y.min,(x,y)=>x.gb-y.gb,(x,y)=>y.e.localeCompare(x.e)][s]);
@@ -117,9 +124,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 if(d.r!==undefined){ram=+d.r;document.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b));zeig()}
 if(d.d!==undefined){const i=+d.d;$('fr').src=`/duell/#${i===0?7:i}-${0}`;$('du').showModal()}
 if(d.e!==undefined){mod=D[d.e];$('et').textContent='Deine Erfahrung mit '+mod.n;stern(0);$('er').showModal()}
+if(d.l!==undefined){const m=D[d.l],b=BE[m.k];$('lt').textContent='Erfahrungen mit '+m.n;$('ll').innerHTML=b.erfahrungen.map(x=>`<div class="erf"><span class="voll" aria-label="${+x.sterne} von 5 Sternen">${'★'.repeat(+x.sterne)}${'☆'.repeat(5-x.sterne)}</span><p>${esc(x.text)}</p><small>${esc(x.name)}${x.computer?', '+esc(x.computer):''}, ${esc(x.datum.split('-').reverse().join('.'))}</small></div>`).join('');$('lk').innerHTML=/^https:/.test(b.link)?`<a class="kn h" href="${esc(b.link)}">Alle lesen und antworten</a>`:'';$('le').showModal()}
 if(d.s)stern(+d.s);if('zu' in d)b.closest('dialog').close()});
 $('du').addEventListener('close',()=>{$('fr').src='about:blank'});
 $('ef').onsubmit=e=>{e.preventDefault();$('em').textContent=st?`Vorschau: ${'★'.repeat(st)}${'☆'.repeat(5-st)} für ${mod.n}. Zurzeit wird nichts gespeichert oder gesendet.`:'Bitte zuerst Sterne vergeben.'};
 $('so').onchange=zeig;const F=document.querySelector('.fil');F.addEventListener('input',zeig);
 $('reset').onclick=()=>{F.querySelectorAll('input').forEach(x=>{x.type==='checkbox'?x.checked=false:x.value=''});F.querySelectorAll('select').forEach(x=>x.selectedIndex=0);zeig();$('su').focus()};zeig();
+fetch('https://ki-bots.org/wp-json/kibots/v1/bewertungen').then(a=>a.ok?a.json():0).then(x=>{if(!x)return;BE=x.modelle||{};MI=x.mindestens||3;FO=/^https:/.test(x.formular)?x.formular:'';zeig()}).catch(()=>{});
 }</script></body></html>
