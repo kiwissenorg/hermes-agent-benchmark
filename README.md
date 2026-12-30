@@ -12,6 +12,7 @@ Webseite: https://benchmark.ki-bots.org
 - `ergebnisse/`: Testergebnisse, eine JSON-Datei je Testlauf
 - `testpaket/`: Aufgaben, Musterlösungen, Prüfskript und Startskript
 - `testpaket/team/`: zwei Teamaufgaben mit Rollenbeschreibungen, Musterlösungen und Prüfskript. In Vorbereitung, der automatische Ablauf fehlt noch.
+- `wordpress/kibots-bewertungen/`: WordPress-Erweiterung für ki-bots.org. Sie nimmt Bewertungen von der Webseite an und gibt nur freigegebene aus. Neue Bewertungen stehen in WordPress unter „Bewertungen“ und erscheinen nach einem Klick auf „Freigeben“
 - `webseite/`: die Webseite, gebaut mit Astro. Die Ergebnisse der ersten Runde stehen in `webseite/src/daten/runde1.json`
 
 ## Testen auf dem Mac Studio

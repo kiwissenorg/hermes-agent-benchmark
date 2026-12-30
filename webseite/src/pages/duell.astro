@@ -42,6 +42,8 @@ h1{font-size:clamp(26px,3vw,42px);font-weight:800}header p{margin:6px 0 0;color:
 .erg{font-size:clamp(20px,1.9vw,28px);font-weight:800;min-height:1.1em}.erg.x{color:#b34700}.erg.y{color:#6f5300}.erg.g{color:var(--gr)}
 .unt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:center;font-size:15px;color:var(--tx)}
 .l{display:inline-flex;gap:5px;margin-left:8px;vertical-align:middle}.l i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:600 14px Inter;color:#fff;background:var(--gr)}.l i.x{background:var(--or);color:#1b0d03}
+/* Im Fenster der Übersicht liegt rechts oben der Knopf „Schließen“ */
+.rahmen header>div:first-child{padding-right:130px}
 .fuss{color:#d5e8e6;font-size:14px;margin:14px 0 0;max-width:100ch}
 .buehne .wahl,.buehne .fuss,.buehne .st button:not(.los){display:none}
 @media(min-width:821px){.buehne main{padding:14px 20px}.buehne header{margin-bottom:10px}.buehne .bahn{gap:9px;padding:14px 18px}.buehne .bl{margin-bottom:5px;padding:4px 8px}.buehne .takt{height:96px;padding:8px 14px}}
@@ -55,11 +57,12 @@ h1{font-size:clamp(26px,3vw,42px);font-weight:800}header p{margin:6px 0 0;color:
 <script is:inline>{
 const D=JSON.parse(document.getElementById('daten').textContent);
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),de=x=>String(x).replace('.',','),uhr=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+if(self!==top)document.body.classList.add('rahmen');
 const H=location.hash.slice(1).split('-').map(Number);
 let wahl=H.length===2&&D[H[0]]&&D[H[1]]?H:[7,0],t=1e9,v=10,laeuft=false,vor=0,fertig=[false,false];
 const monat={'2026-01':'Januar','2026-02':'Februar','2026-03':'März'};
 $('feld').innerHTML=[0,1].map(i=>`<article class="bahn"><label class="wahl"><select id="w${i}" aria-label="Modell ${i+1}">${D.map((m,k)=>`<option value="${k}"${k===wahl[i]?' selected':''}>${esc(m.n)}</option>`).join('')}</select></label><div class="kopf"><div><h2 id="n${i}"></h2><p id="g${i}"></p></div><div class="uhr" id="u${i}"></div></div><div class="takt" id="t${i}"></div><div class="erg" id="e${i}" aria-live="polite"></div><div class="ord" id="o${i}"></div><div class="unt"><span id="d${i}"></span><span id="s${i}"></span></div></article>`).join('');
-function kopf(i){const m=D[wahl[i]];$('n'+i).textContent=m.n;$('g'+i).textContent=`ab ${de(m.gb)} GB Speicher, ${de(m.tps)} Token pro Sekunde`;fertig[i]=null}
+function kopf(i){const m=D[wahl[i]];$('n'+i).textContent=m.n;$('g'+i).textContent=`belegt mind. ${de(m.gb)} GB, ${de(m.tps)} Token pro Sekunde`;fertig[i]=null}
 function ordner(i,voll){const m=D[wahl[i]],ok=m.f.filter(f=>f[3]==='g').length,br=m.f.filter(f=>f[3]==='y').length;
  $('o'+i).innerHTML=Object.keys(monat).map(k=>`<section><h3>${monat[k]}</h3>${voll?m.f.filter(f=>f[0]===k).map((f,j)=>`<div class="bl ${f[3]}" style="animation-delay:${j*90}ms">${esc(f[1].replace('.pdf','').replaceAll('_',' · '))}${f[2]?`<em>${esc(f[2])}</em>`:''}</div>`).join(''):''}</section>`).join('');
  const e=$('e'+i);e.className='erg '+(voll?(ok===12?'g':ok+br===12?'y':'x'):'');e.textContent=voll?`${ok} von 12 richtig${br?`, ${br} brauchbar`:''}`:'arbeitet …';

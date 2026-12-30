@@ -1,0 +1,46 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource/plus-jakarta-sans/latin-700.css';
+import '@fontsource/plus-jakarta-sans/latin-800.css';
+import runde from '../daten/runde1.json';
+import { kennung } from '../lib/kennung.js';
+
+const namen = JSON.stringify(Object.fromEntries(runde.map((m) => [kennung(m.n), m.n]))).replaceAll('<', '\\u003c');
+---
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bewertungen der Modelle | Hermes Agent Benchmark</title>
+<meta name="description" content="So bewerten User lokale KI-Modelle im Hermes Agent auf ihrem eigenen Computer.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="canonical" href={new URL('/bewertungen/', Astro.site)}>
+<style is:global>
+:root{color-scheme:light;--gr:#0f5c63;--or:#f97316;--ti:#10201f;--tx:#33474a;--he:#eef4f2;--li:#cfdcd8}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--he);color:var(--tx);font:16px/1.55 "Inter Variable",Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--ti);line-height:1.1;margin:0;text-wrap:balance}p{margin:0}a{color:inherit}
+.in{max-width:860px;margin:auto;padding-inline:max(16px,2vw)}:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.top{background:#fff}.top .in{display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center;padding-block:12px}.top a{text-decoration:none;padding:10px 0}
+.logo{display:flex;gap:10px;align-items:center;font-weight:600;font-size:19px;color:var(--ti);margin-right:auto}
+.held{background:var(--gr);color:#d9ebe9;padding-block:clamp(28px,4vw,50px)}.held h1{color:#fff;font-size:clamp(28px,4vw,42px);font-weight:800}.held p{margin-top:12px;font-size:18px}
+main{padding-block:26px 50px}main label{font-weight:600;color:var(--ti)}
+select,.kn{font:600 16px "Inter Variable",Inter,system-ui,sans-serif;min-height:46px;border-radius:9px;border:1px solid #9fb3af;background:#fff;color:var(--ti);padding:9px 12px}
+select{display:block;width:100%;max-width:420px;margin-top:5px}.kn{display:inline-flex;align-items:center;background:var(--or);border-color:var(--or);color:#1b0d03;text-decoration:none;padding-inline:18px}
+.mo{background:#fff;border:1px solid var(--li);border-radius:14px;padding:20px;margin-top:20px}.mo h2{font-size:23px}.mo header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.be{border-top:1px solid var(--li);padding-top:14px;margin-top:14px}.be p{white-space:pre-line;overflow-wrap:anywhere;margin-block:4px}.voll{color:#b86200;letter-spacing:2px}small{font-size:14px}
+</style></head><body>
+<header class="top"><div class="in"><a class="logo" href="https://ki-bots.org"><img src="/logo.svg" alt="" width="33" height="30">KI-Bots.org</a><a href="/">Zurück zum Vergleich</a></div></header>
+<section class="held"><div class="in"><h1>Bewertungen der Modelle</h1><p>So laufen die Modelle auf den Computern anderer User. Jede Bewertung wird vor der Veröffentlichung geprüft.</p></div></section>
+<main><div class="in"><label for="mo">Modell<select id="mo"></select></label><div id="li" aria-live="polite"><p class="mo">Bewertungen werden geladen …</p></div></div></main>
+<script type="application/json" id="namen" is:inline set:html={namen}></script>
+<script is:inline>{
+const N=JSON.parse(document.getElementById('namen').textContent),$=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let X=null;
+$('mo').innerHTML='<option value="">Alle Modelle</option>'+Object.entries(N).map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');
+const st=n=>`<span class="voll" role="img" aria-label="${n} von 5 Sternen">${'★'.repeat(n)}${'☆'.repeat(5-n)}</span>`;
+function zeig(){if(!X)return;const w=$('mo').value,knopf=k=>`<a class="kn" href="/${k?'?bewerten='+k:'#modelle'}">Modell bewerten</a>`;
+const L=Object.keys(N).filter(k=>w?k===w:X.modelle?.[k]);
+$('li').innerHTML=L.map(k=>{const b=X.modelle?.[k];return `<section class="mo"><header><div><h2>${esc(N[k])}</h2><small>${!b?'Noch keine Bewertungen':b.schnitt?`${b.schnitt.toFixed(1).replace('.',',')} von 5 aus ${b.anzahl} Bewertungen`:`${b.anzahl} ${b.anzahl===1?'Bewertung':'Bewertungen'}, Durchschnitt ab ${X.mindestens}`}</small></div>${knopf(k)}</header>${(b?.bewertungen||[]).map(x=>`<article class="be">${st(+x.sterne)}<p>${esc(x.text)}</p><small>${esc(x.name)}, ${esc(x.computer)}${x.zweck?', '+esc(x.zweck):''}, ${esc(x.datum.split('-').reverse().join('.'))}</small></article>`).join('')}</section>`}).join('')||`<div class="mo"><p>Es gibt noch keine Bewertungen.</p><p style="margin-top:12px">${knopf('')}</p></div>`}
+const ausHash=()=>{const h=location.hash.slice(1);$('mo').value=N[h]?h:'';zeig()};
+$('mo').onchange=()=>{history.replaceState(null,'',$('mo').value?'#'+$('mo').value:location.pathname);zeig()};addEventListener('hashchange',ausHash);ausHash();
+fetch('https://ki-bots.org/wp-json/kibots/v1/bewertungen').then(a=>a.ok?a.json():Promise.reject()).then(x=>{X=x;zeig()}).catch(()=>{$('li').innerHTML='<p class="mo">Die Bewertungen sind gerade nicht erreichbar. Bitte versuche es später noch einmal.</p>'});
+}</script></body></html>
