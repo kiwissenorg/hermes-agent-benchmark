@@ -11,7 +11,7 @@ Webseite: https://benchmark.ki-bots.org
 - `modelle/`: ein Steckbrief je Modell
 - `ergebnisse/`: Testergebnisse, eine JSON-Datei je Testlauf
 - `testpaket/`: Aufgaben, Musterlösungen, Prüfskript und Startskript
-- `testpaket/team/`: zwei Teamaufgaben mit Rollenbeschreibungen, Musterlösungen und Prüfskript. In Vorbereitung, der automatische Ablauf fehlt noch.
+- `testpaket/team/`: zwei Teamaufgaben mit Rollenbeschreibungen, Musterlösungen und Prüfskript. `team.py` lässt ein Modell beide Aufgaben je dreimal als Team und als einzelner Agent lösen
 - `wordpress/kibots-bewertungen/`: WordPress-Erweiterung für ki-bots.org. Sie nimmt Bewertungen von der Webseite an und gibt nur freigegebene aus. Neue Bewertungen stehen in WordPress unter „Bewertungen“ und erscheinen nach einem Klick auf „Freigeben“
 - `webseite/`: die Webseite, gebaut mit Astro. Die Ergebnisse der ersten Runde stehen in `webseite/src/daten/runde1.json`, die der Teamaufgaben in `webseite/src/daten/team1.json`. Die Seite `/tests/` erklärt alle Aufgaben, die Punkte und die Messung
 
@@ -27,6 +27,7 @@ Danach im Ordner `hermes-agent-benchmark` per Doppelklick:
 
 1. `Probelauf.command`: testet Qwen3.5 9B
 2. `Alle-Modelle.command`: testet alle Modelle aus `modelle/`, vom kleinsten zum größten. Startet erst nach einem vollständigen Probelauf.
+3. `Teamtest.command`: testet die Teamaufgaben mit Muse Glimmer 1.5 30B. Mit `python3 testpaket/runde.py team-alle` folgen alle schon geladenen Modelle. Die Ergebnisse für die Webseite stehen danach in `testpaket/ergebnisse/team/team1.json`.
 
 Die Skripte holen zuerst die neueste Version von GitHub, installieren fehlende Hilfsprogramme (Poppler, Tesseract), prüfen den Speicherplatz, laden die Modelle über einen eigenen Ollama-Server und halten den Mac wach. Fertige Modelle werden übersprungen, nach einem Abbruch genügt ein neuer Start. Die Ergebnisse liegen in `testpaket/ergebnisse/`.
 
