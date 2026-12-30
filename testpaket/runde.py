@@ -3,6 +3,8 @@
 
   python3 runde.py probelauf     Qwen3.5 9B: erst eine Aufgabe, dann der ganze Test
   python3 runde.py alle          alle Modelle aus modelle/, vom kleinsten zum größten
+  python3 runde.py team          Teamaufgaben mit Muse Glimmer 1.5 30B
+  python3 runde.py team-alle     Teamaufgaben mit allen Modellen, die schon geladen sind
 
 Fertige Modelle werden übersprungen. Nach einem Abbruch einfach neu starten.
 """
@@ -11,7 +13,11 @@ import glob, json, os, platform, shutil, signal, subprocess, sys, time
 from pruefen import HIER, PUNKTE
 from test import VERSION, abbruch, computer, hole
 
+sys.path.insert(0, HIER + "/team")
+import team  # noqa: E402
+
 PROBE = "qwen3.5:9b"
+TEAM = "Muse Glimmer 1.5 30B"
 PORT = 11435  # eigener Ollama-Server, die Einstellungen der Ollama-App bleiben unberührt
 WURZEL = f"http://127.0.0.1:{PORT}"
 APP = "http://127.0.0.1:11434"
@@ -70,17 +76,22 @@ def teste(befehl):
 def main():
     for s in (signal.SIGHUP, signal.SIGTERM):  # Fenster geschlossen
         signal.signal(s, abbruch)
-    if len(sys.argv) != 2 or sys.argv[1] not in ("probelauf", "alle"):
+    if len(sys.argv) != 2 or sys.argv[1] not in ("probelauf", "alle", "team", "team-alle"):
         sys.exit(__doc__)
+    teamtest = sys.argv[1].startswith("team")
+    erledigt = team.fertig if teamtest else fertig
     c = computer()
     if platform.system() == "Darwin" and not ("M4 Max" in c.get("prozessor", "") and c.get("ram_gb") == 64):
         sys.exit(f"Dieser Computer ist nicht das Mac Studio (M4 Max, 64 GB), sondern: {c.get('prozessor')}, {c.get('ram_gb')} GB.")
     modelle = sorted(lade(f"{HIER}/../modelle/*.json"), key=lambda m: m["download_gb"])
     if sys.argv[1] == "probelauf":
         modelle = [m for m in modelle if m["testname"] == PROBE]
+    elif teamtest:
+        # Das Modell mit dem ersten Teamtest zuerst
+        modelle = sorted((m for m in modelle if m["name"] == TEAM or sys.argv[1] == "team-alle"), key=lambda m: m["name"] != TEAM)
     elif not fertig(PROBE):
         sys.exit("Zuerst muss der Probelauf vollständig durchlaufen.")
-    offen = [m for m in modelle if not fertig(m["testname"])]
+    offen = [m for m in modelle if not erledigt(m["testname"])]
     if not offen:
         sys.exit("Alles schon getestet.")
     ollama = programme()
@@ -90,7 +101,7 @@ def main():
         sys.exit(f"Auf Port {PORT} läuft schon ein Server. Läuft der Benchmark bereits in einem anderen Fenster?")
 
     if platform.system() == "Darwin":
-        subprocess.Popen(["caffeinate", "-ims", "-w", str(os.getpid())])
+        subprocess.Popen(["caffeinate", "-dims", "-w", str(os.getpid())])
     umgebung = {**os.environ, "OLLAMA_HOST": f"127.0.0.1:{PORT}", "OLLAMA_CONTEXT_LENGTH": str(KONTEXT),
                 "OLLAMA_NUM_PARALLEL": "1", "OLLAMA_MAX_LOADED_MODELS": "1", "OLLAMA_KEEP_ALIVE": "60m"}
     os.makedirs(f"{HIER}/ergebnisse", exist_ok=True)
@@ -108,6 +119,8 @@ def main():
             woanders = [m["testname"] for m in offen if m["testname"] in namen(APP) - da]
             if woanders:
                 sys.exit("Die Ollama-App speichert Modelle in einem anderen Ordner. Bitte OLLAMA_MODELS auf diesen Ordner setzen.")
+            if sys.argv[1] == "team-alle":
+                offen = [m for m in offen if m["testname"] in da]
             laden = [m for m in offen if m["testname"] not in da]
             braucht = sum(m["download_gb"] for m in laden) * 1.1 + RESERVE_GB
             frei = shutil.disk_usage(os.environ.get("OLLAMA_MODELS") or os.path.expanduser("~")).free / 1e9
@@ -124,12 +137,14 @@ def main():
                     continue
                 print(f"\n=== {nr} von {len(offen)}: {m['name']} ===", flush=True)
                 test = [sys.executable, f"{HIER}/test.py", "--modell", t, "--url", WURZEL + "/v1", "--kontext", str(KONTEXT)]
+                if teamtest:
+                    test = [sys.executable, f"{HIER}/team/team.py", "--modell", t, "--name", m["name"], "--url", WURZEL + "/v1", "--kontext", str(KONTEXT)]
                 ok = True
                 if sys.argv[1] == "probelauf":
                     ok = teste([*test, "--probe"])
                     time.sleep(2)  # sonst gleicher Ordnername bei sofortigem Fehler
                 ok = ok and teste(test)
-                if not ok or not fertig(t):
+                if not ok or not erledigt(t):
                     probleme.append(f"{m['name']}: Test nicht vollständig")
                 subprocess.run([ollama, "stop", t], env=umgebung, capture_output=True)
         except KeyboardInterrupt:
@@ -140,7 +155,7 @@ def main():
                 server.wait(30)
             except subprocess.TimeoutExpired:
                 server.kill()
-    print("\nFertig:", ", ".join(m["name"] for m in modelle if fertig(m["testname"])) or "noch nichts")
+    print("\nFertig:", ", ".join(m["name"] for m in modelle if erledigt(m["testname"])) or "noch nichts")
     if probleme:
         sys.exit("Probleme:\n- " + "\n- ".join(probleme))
 

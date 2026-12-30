@@ -220,11 +220,11 @@ def tmp_reste(vorher, protokoll):
     return weg
 
 
-def hermes(a, heim, ordner, auftrag, minuten):
+def hermes(a, heim, ordner, auftrag, minuten, werkzeuge=WERKZEUGE):
     """Ein Hermes-Lauf. Gibt Dauer, Schlussantwort und Zählwerte zurück."""
     kopie = heim + "/auftrag.txt"
     shutil.copyfile(auftrag, kopie)
-    cmd = [*a.schutz_vor, a.hermes, "chat", "--query-file", kopie, "-Q", "--format", "stream-json", "-t", WERKZEUGE,
+    cmd = [*a.schutz_vor, a.hermes, "chat", "--query-file", kopie, "-Q", "--format", "stream-json", "-t", werkzeuge,
            "--ignore-rules", "--in", ordner, "--max-turns", "100"]
     if a.freigabe == "alle":
         cmd.append("--yolo")
