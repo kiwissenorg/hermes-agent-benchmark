@@ -40,7 +40,7 @@ button,select,.kn{font:600 16px "Inter Variable",Inter,system-ui,sans-serif;min-
 </style>
 <p class="hin">Vorschau mit echten Testergebnissen vom 28. und 29.12.2026. Die RAM-Angaben sind vorläufig.</p>
 <header class="top"><div class="in"><a class="logo" href="https://ki-bots.org"><img src="/logo.svg" alt="" width="33" height="30">KI-Bots.org</a>
-<a href="#modelle">Modelle</a><a href="#aufgaben">Aufgaben</a><a href="#regeln">So testen wir</a><a href="/bewertungen/">Bewertungen</a><a class="kn h" href="https://ki-bots.org/community/">Community</a></div></header>
+<a href="#modelle">Modelle</a><a href="/tests/">Alle Tests</a><a href="/bewertungen/">Bewertungen</a><a class="kn h" href="https://ki-bots.org/community/">Community</a></div></header>
 <section class="held"><div class="in"><h1>Welches lokale KI-Modell schafft deine Büroarbeit?</h1><p>Zwölf Modelle lösen dieselben sechs Aufgaben im Hermes Agent. Du siehst, was klappt, was schiefgeht und wie viel RAM du brauchst.</p>
 <div class="ram"><b id="rl">Mein Mac hat so viel Arbeitsspeicher</b><div id="ram" role="group" aria-labelledby="rl"></div></div></div></section>
 <style is:global>
@@ -76,7 +76,7 @@ button,select,.kn{font:600 16px "Inter Variable",Inter,system-ui,sans-serif;min-
 <style is:global>
 .bd{background:#fff;padding-block:clamp(34px,4vw,54px)}.bd h2{font-size:clamp(25px,2.8vw,34px);margin-bottom:22px}
 .g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:22px 40px}.g3 h3{font-size:18px;margin-bottom:5px}
-.gem{background:var(--or);color:#1b0d03}.gem h2{color:#1b0d03;margin:0 0 12px}.gem .g3{align-items:center}.gem .kn{background:var(--ti);color:#fff;border-color:var(--ti)}.gem p{max-width:56ch}
+.mehr{max-width:70ch;margin:-10px 0 24px}.mehr a{font-weight:600;color:var(--gr)}.gem{background:var(--or);color:#1b0d03}.gem h2{color:#1b0d03;margin:0 0 12px}.gem .g3{align-items:center}.gem .kn{background:var(--ti);color:#fff;border-color:var(--ti)}.gem p{max-width:56ch}
 summary{cursor:pointer;font-weight:600;color:var(--gr);padding:9px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--ti);color:#e8f0ef;border-radius:9px;padding:14px;font:14px/1.55 ui-monospace,Menlo,monospace;margin:0}
 footer{padding-block:24px;font-size:15px}
 dialog{border:0;border-radius:14px;padding:0;color:var(--tx);max-width:min(96vw,540px);width:100%}dialog::backdrop{background:#0b1a19cc}
@@ -90,7 +90,7 @@ dialog.gr{max-width:min(98vw,1560px);height:min(94vh,920px);background:var(--gr)
 .fz2{background:var(--he);border-radius:9px;padding:12px 14px;font-size:15px}
 </style>
 <section class="gem bd"><div class="in g3"><div><h2>Welches Modell sollen wir als Nächstes testen?</h2><p>In der kostenlosen Community schlägst du Modelle und Aufgaben vor, liest Erfahrungen anderer User und fragst nach, wenn etwas bei dir nicht läuft.</p></div><div><a class="kn" href="https://ki-bots.org/community/">Kostenlos mitmachen</a></div></div></section>
-<section class="bd" id="aufgaben"><div class="in"><h2>Sechs Aufgaben aus dem Büro</h2><div class="g3">{aufgaben.map((a, i) => <div><h3>{a.titel}</h3><p>{texte[i]}</p><details><summary>Auftrag lesen</summary><pre>{a.auftrag}</pre></details></div>)}</div></div></section>
+<section class="bd" id="aufgaben"><div class="in"><h2>Sechs Aufgaben aus dem Büro</h2><p class="mehr">Auf der Seite <a href="/tests/">Alle Tests erklärt</a> stehen Material, Schwierigkeit und Punkte jeder Aufgabe. Dort findest du auch die beiden Teamaufgaben, bei denen mehrere Agenten zusammenarbeiten.</p><div class="g3">{aufgaben.map((a, i) => <div><h3>{a.titel}</h3><p>{texte[i]}</p><details><summary>Auftrag lesen</summary><pre>{a.auftrag}</pre></details></div>)}</div></div></section>
 <section class="bd" id="regeln" style="background:var(--he)"><div class="in"><h2>So testen wir</h2><div class="g3"><div><h3>Drei Durchläufe</h3><p>Bestanden ist eine Aufgabe nur, wenn das Modell sie in allen drei Durchläufen zu mindestens 90 Prozent richtig löst.</p></div><div><h3>Ein Computer</h3><p>Alle Modelle laufen auf demselben Mac Studio mit M4 Max und 64 GB. Auf deinem Computer können sie langsamer sein.</p></div><div><h3>Quantisierung</h3><p>Modelle gibt es in verschiedenen Komprimierungen und von verschiedenen Anbietern. Unser Ergebnis gilt nur für die Fassung, die auf der Karte steht. Alle Modelle dieser Runde haben 4 Bit.</p></div><div><h3>RAM-Angabe</h3><p>Wir rechnen damit, dass 70 Prozent des Arbeitsspeichers für das Modell frei sind, und lassen etwas Luft. Modelle mit Warnung empfehlen wir nie. Ob es bei dir flüssig läuft, zeigt erst dein eigener Test.</p></div></div></div></section></main>
 <footer><div class="in"><p>Ein Projekt von KI-Bots.org. Unabhängig von Nous Research, dem Hersteller des Hermes Agent. Alle Testdateien sind erfunden.</p><p><a href="https://ki-bots.org/kontakt/">Kontakt</a> · <a href="https://ki-bots.org/impressum/">Impressum</a> · <a href="https://ki-bots.org/datenschutz/">Datenschutz</a></p></div></footer>
 <dialog id="du" class="gr" aria-label="Duell"><button class="zu" data-zu>Schließen</button><iframe id="fr" title="Duell zweier Modelle"></iframe></dialog>
@@ -142,6 +142,8 @@ if(d.c){navigator.clipboard.writeText(d.c).then(()=>{b.textContent='Kopiert'},()
 if('zu' in d)b.closest('dialog').close()});
 $('du').addEventListener('close',()=>{$('fr').contentWindow.location.replace('about:blank')});
 $('so').onchange=zeig;const F=document.querySelector('.fil');F.addEventListener('input',zeig);
-$('reset').onclick=()=>{F.querySelectorAll('input').forEach(x=>{x.type==='checkbox'?x.checked=false:x.value=''});F.querySelectorAll('select').forEach(x=>x.selectedIndex=0);zeig();$('su').focus()};zeig();
+$('reset').onclick=()=>{F.querySelectorAll('input').forEach(x=>{x.type==='checkbox'?x.checked=false:x.value=''});F.querySelectorAll('select').forEach(x=>x.selectedIndex=0);zeig();$('su').focus()};
+// Links von der Seite „Alle Tests“ setzen den passenden Aufgabenfilter
+const vor=['L1','L2','M1','M2','S1','S2'].indexOf(new URLSearchParams(location.search).get('aufgabe'));if(vor>=0)$('a'+vor).checked=true;zeig();
 fetch(API).then(a=>a.ok?a.json():0).then(x=>{if(!x)return;BE=x.modelle||{};MI=x.mindestens||3;CO=x.computer||[];$('er-ram').innerHTML='<option value="">Bitte wählen</option>'+CO.map(c=>`<option>${esc(c)}</option>`).join('');zeig();const w=D.find(m=>m.k===new URLSearchParams(location.search).get('bewerten'));if(w&&CO.length)bewerten(w)}).catch(()=>{});
 }</script></body></html>

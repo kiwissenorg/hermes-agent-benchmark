@@ -21,4 +21,15 @@ export const aufgaben = liste.map(([id, stufe, titel, punkte, material, huerde, 
   id, stufe, titel, punkte, material, huerde, pruefpunkte,
   auftrag: fs.readFileSync(path.join(ordner, id, 'auftrag.txt'), 'utf8').trim(),
 }));
+// Teamaufgaben: zählen nicht zu den 100 Punkten der Einzelaufgaben. Punkte wie in testpaket/team/pruefen_team.py
+const team = [
+  ['T1', 'Monatsabschluss', 'Acht Rechnungen, ein Kontoauszug und eine Vorbereitungsliste mit einem Fehler', 'Ein erlaubter Skontoabzug sieht aus wie eine falsche Zahlung',
+    [['Offene Rechnungen', 10], ['Zu niedrige Zahlung', 8], ['Doppelte Zahlung', 8], ['Fehler in der Vorbereitungsliste', 8], ['Zahlung ohne Rechnung', 6], ['Betrag „noch zu zahlen“', 6], ['Skonto nicht als Fehler gemeldet', 4]]],
+  ['T2', 'Angebotsvergleich', 'Drei Angebote und eine Liste mit Anforderungen', 'Die Angebote rechnen mit und ohne Umsatzsteuer, und eines erfüllt nicht alle Anforderungen',
+    [['Drei Gesamtpreise', 24], ['Richtige Empfehlung', 10], ['Anforderungen richtig beurteilt', 9], ['Grund für den Ausschluss', 4], ['Preisabstand', 3]]],
+];
+export const teamaufgaben = team.map(([id, titel, material, huerde, pruefpunkte]) => ({
+  id, stufe: 'Team', titel, punkte: 50, material, huerde, pruefpunkte,
+  auftrag: fs.readFileSync(path.join(ordner, '../team/aufgaben', id, 'auftrag.txt'), 'utf8').trim(),
+}));
 export const stufen = ['Leicht', 'Mittel', 'Schwer'];

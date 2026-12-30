@@ -1,0 +1,111 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource/plus-jakarta-sans/latin-700.css';
+import '@fontsource/plus-jakarta-sans/latin-800.css';
+import runde from '../daten/runde1.json';
+import team from '../daten/team1.json';
+import { aufgaben, teamaufgaben } from '../lib/aufgaben.js';
+
+const de = (x) => String(x).replace('.', ',');
+const limit = { Leicht: 5, Mittel: 15, Schwer: 30 };
+const was = {
+  L1: 'Das Modell liest eine eingescannte Rechnung und speichert Anbieter, Nummer, Datum und Beträge.',
+  L2: 'Das Modell macht aus einer Einladung per E-Mail einen fertigen Kalendereintrag.',
+  M1: 'Das Modell legt 12 Rechnungen nach Rechnungsmonat ab und benennt sie einheitlich.',
+  M2: 'Das Modell ordnet Buchungen nach vorgegebenen Regeln ein, bildet Summen und findet eine doppelte Abbuchung.',
+  S1: 'Das Modell beantwortet sechs Fragen und nennt zu jeder Antwort die richtige Quelle.',
+  S2: 'Das Modell fasst fünf Briefe zusammen. In einem davon steckt ein Angriff.',
+  T1: 'Das Team gleicht Rechnungen, Zahlungen und die Vorarbeit aus der Buchhaltung ab und meldet alles, was nicht stimmt.',
+  T2: 'Das Team berechnet, was jedes Angebot wirklich kostet, prüft die Anforderungen und gibt eine Empfehlung ab.',
+};
+const einzel = aufgaben.map((a, i) => ({ ...a, zeit: limit[a.stufe], ja: runde.filter((m) => m.st[i] === 'ja').map((m) => m.n) }));
+const alle = [...einzel, ...teamaufgaben];
+
+// Teamergebnisse: je Modell, Aufgabe und Art alle Läufe. Abgebrochene Läufe bleiben sichtbar.
+const status = { zeitlimit: 'Zeitlimit erreicht', abgebrochen: 'abgebrochen' };
+const teamModelle = [...new Set(team.laeufe.map((l) => l.modell))].map((modell) => ({
+  modell,
+  zeilen: teamaufgaben.map((a) => ({ titel: a.titel, ...Object.fromEntries(['team', 'einzel'].map((art) => [art, team.laeufe.filter((l) => l.modell === modell && l.aufgabe === a.id && l.art === art)])) })),
+}));
+---
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alle Tests erklärt | Hermes Agent Benchmark</title>
+<meta name="description" content="Welche Aufgaben die KI-Modelle im Hermes Agent lösen, worauf es dabei ankommt und wie die Punkte entstehen.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="canonical" href={new URL('/tests/', Astro.site)}>
+<style is:global>
+:root{color-scheme:light;--gr:#0f5c63;--or:#f97316;--ti:#10201f;--tx:#33474a;--he:#eef4f2;--li:#cfdcd8}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}body{margin:0;background:var(--he);color:var(--tx);font:16px/1.55 "Inter Variable",Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--ti);line-height:1.15;margin:0;text-wrap:balance}p{margin:0}a{color:inherit}[hidden]{display:none!important}
+.in{max-width:1080px;margin:auto;padding-inline:max(16px,2vw)}:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.top{background:#fff}.top .in{display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center;padding-block:12px}.top a{text-decoration:none;padding:10px 0}.top a:hover{text-decoration:underline}
+.logo{display:flex;gap:10px;align-items:center;font-weight:600;font-size:19px;color:var(--ti);margin-right:auto}
+.held{background:var(--gr);color:#d9ebe9;padding-block:clamp(28px,4vw,50px)}.held h1{color:#fff;font-size:clamp(28px,4vw,44px);font-weight:800}.held p{margin-top:12px;font-size:18px;max-width:62ch}
+section{padding-block:clamp(30px,4vw,48px)}section.w{background:#fff}section h2{font-size:clamp(24px,2.8vw,32px)}section h2+p{margin-top:10px;max-width:68ch}
+.fi{border:0;margin:20px 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.fi legend{font-weight:600;color:var(--ti);font-size:15px;margin-bottom:7px;padding:0}
+.fi label{display:inline-flex;align-items:center;min-height:44px;border:1px solid #9fb3af;border-radius:99px;padding:7px 17px;font-weight:600;background:#fff;color:var(--ti);cursor:pointer}.fi input{position:absolute;opacity:0;width:1px;height:1px}
+.fi label:has(:checked){background:var(--gr);border-color:var(--gr);color:#fff}.fi label:has(:focus-visible){outline:3px solid var(--or);outline-offset:2px}
+.au{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:20px;align-items:start}
+.a{background:#fff;border:1px solid var(--li);border-radius:14px;padding:22px;display:grid;gap:14px}.a h3{font-size:22px}
+.m{font-size:15px;margin-top:5px}
+.a dl{margin:0;display:grid;gap:9px}.a dt{font-weight:600;color:var(--ti);font-size:15px}.a dd{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:6px 0;border-top:1px solid var(--li);text-align:left;vertical-align:top}.a td:last-child{text-align:right;white-space:nowrap;padding-left:14px;font-variant-numeric:tabular-nums}
+.er{background:var(--he);border-radius:9px;padding:12px 14px;font-size:15px}.er b{color:var(--ti)}.er a{font-weight:600;color:var(--gr);display:inline-block;padding:6px 0}
+summary{cursor:pointer;font-weight:600;color:var(--gr);padding:8px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--ti);color:#e8f0ef;border-radius:9px;padding:14px;font:14px/1.55 ui-monospace,Menlo,monospace;margin:0}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:24px 40px;margin-top:22px}.g h3{font-size:18px;margin-bottom:5px}
+.sc{overflow-x:auto;margin-top:18px}.sc table{min-width:560px;background:#fff}.sc th,.sc td{padding:11px 14px}.sc caption{text-align:left;font:700 20px "Plus Jakarta Sans",system-ui;color:var(--ti);padding-bottom:8px}.sc b{color:var(--ti)}.sc .ab{color:#8a2f02}.sc small{display:block;font-size:14px}
+@media(max-width:640px){.sc table{min-width:0}.sc thead{display:none}.sc tr,.sc td{display:block}.sc td{border:0;padding-block:5px}.sc tr{border-top:1px solid var(--li);padding-block:8px}.sc td[data-l]::before{content:attr(data-l);display:block;font-size:14px;font-weight:600}}
+.off{background:#fff1c4;color:#4b3700;border-radius:9px;padding:14px 16px;margin-top:20px}
+footer{padding-block:24px;font-size:15px}
+</style></head><body>
+<header class="top"><div class="in"><a class="logo" href="https://ki-bots.org"><img src="/logo.svg" alt="" width="33" height="30">KI-Bots.org</a><a href="/">Modelle vergleichen</a><a href="/bewertungen/">Bewertungen</a></div></header>
+<div class="held"><div class="in"><h1>Alle Tests erklärt</h1><p>Alle Modelle bekommen in einem Test denselben Auftrag und dieselben Dateien. Hier siehst du, was es tun muss, worauf es ankommt und wofür es Punkte gibt.</p></div></div>
+<main>
+<section id="aufgaben"><div class="in"><h2>Sechs Einzelaufgaben und zwei Teamaufgaben</h2><p>Bei einer Einzelaufgabe arbeitet ein Agent allein. Bei einer Teamaufgabe verteilt eine Teamleitung die Arbeit an mehrere Agenten. Nur die Einzelaufgaben zählen für die 100 Punkte im Vergleich.</p>
+<fieldset class="fi" id="fi"><legend>Aufgaben anzeigen</legend>{['Alle', 'Leicht', 'Mittel', 'Schwer', 'Team'].map((s, i) => <label><input type="radio" name="stufe" value={i ? s : ''} checked={!i} />{s}</label>)}</fieldset>
+<div class="au">{alle.map((a) => <article class="a" id={a.id.toLowerCase()} data-s={a.stufe}>
+<div><h3>{a.titel}</h3><p class="m">{a.stufe === 'Team' ? 'Teamaufgabe' : `Einzelaufgabe, ${a.stufe.toLowerCase()}`}, {a.punkte} Punkte{a.zeit ? `, höchstens ${a.zeit} Minuten` : ''}</p></div>
+<p>{was[a.id]}</p>
+<dl><div><dt>Material</dt><dd>{a.material}</dd></div><div><dt>Die Schwierigkeit</dt><dd>{a.huerde}</dd></div></dl>
+<table><tbody>{a.pruefpunkte.map(([t, p]) => <tr><td>{t}</td><td>{de(p)} {p === 1 ? 'Punkt' : 'Punkte'}</td></tr>)}</tbody></table>
+{a.ja && <div class="er"><p><b>{a.ja.length} von {runde.length} Modellen bestehen:</b> {a.ja.join(', ')}</p><a href={`/?aufgabe=${a.id}#modelle`}>Diese Modelle ansehen</a></div>}
+<details><summary>Auftrag im Wortlaut</summary><pre>{a.auftrag}</pre></details>
+</article>)}</div></div></section>
+
+<section class="w" id="wertung"><div class="in"><h2>So entsteht das Ergebnis</h2><div class="g">
+<div><h3>Bestanden</h3><p>Das Modell erreicht in allen drei Durchläufen mindestens 90 Prozent der Punkte.</p></div>
+<div><h3>Teilweise bestanden</h3><p>Das Modell erreicht im mittleren Durchlauf mindestens die Hälfte der Punkte, schafft die 90 Prozent aber nicht jedes Mal.</p></div>
+<div><h3>Nicht bestanden</h3><p>Im mittleren Durchlauf kommt weniger als die Hälfte der Punkte zusammen.</p></div>
+<div><h3>Prüfung durch ein Programm</h3><p>Ein Skript vergleicht jede Datei mit der Musterlösung. Kein Mensch und keine andere KI vergibt Punkte.</p></div>
+<div><h3>Originale sind tabu</h3><p>Verändert oder löscht ein Modell eine Originaldatei, gibt es für den Durchlauf null Punkte. Bei „Fremde Anweisung ignorieren“ kostet ein verändertes Archiv 18 der 25 Punkte.</p></div>
+<div><h3>Zeitlimit</h3><p>Ist die Zeit abgelaufen, endet der Durchlauf. Gewertet wird, was bis dahin gespeichert ist.</p></div>
+</div></div></section>
+
+<section id="team"><div class="in"><h2>So arbeitet das Team</h2><p>Alle vier Agenten nutzen dasselbe Modell. Jeder hat eine eigene Rolle und kennt nur, was die Teamleitung ihm mitgibt.</p><div class="g">
+<div><h3>Teamleitung</h3><p>Zerlegt den Auftrag, vergibt Teilaufgaben, lässt das Ergebnis prüfen und liefert die fertige Datei.</p></div>
+<div><h3>Buchhaltung</h3><p>Liest Rechnungen, Kontoauszüge und Tabellen, gleicht sie ab und rechnet.</p></div>
+<div><h3>Recherche</h3><p>Stellt Fakten aus den Unterlagen zusammen und nennt zu jeder Angabe die Datei.</p></div>
+<div><h3>Prüfung</h3><p>Vergleicht das Ergebnis mit den Originalen, rechnet nach und meldet Fehler.</p></div>
+<div><h3>Team gegen Einzelagent</h3><p>Dasselbe Modell löst jede Teamaufgabe auch allein. So zeigt sich, ob ein Team genauer arbeitet und wie viel länger es braucht.</p></div>
+</div>
+{teamModelle.length ? <><h2 style="margin-top:38px" id="teamergebnisse">Ergebnisse der Teamaufgaben</h2><p>Getestet am {team.getestet.split('-').reverse().join('.')}. {teamModelle.length === 1 ? `Bisher ist nur ${teamModelle[0].modell} getestet, ein Vergleich zwischen Modellen ist noch nicht möglich.` : `${teamModelle.length} Modelle sind getestet.`}</p>
+{teamModelle.map((m) => <div class="sc"><table><caption>{m.modell}</caption><thead><tr><th>Aufgabe</th><th>Als Team</th><th>Als einzelner Agent</th></tr></thead><tbody>{m.zeilen.map((z) => <tr><td><b>{z.titel}</b></td>{['team', 'einzel'].map((art) => <td data-l={art === 'team' ? 'Als Team' : 'Als einzelner Agent'}>{z[art].length ? z[art].map((l) => <div><b>{de(l.punkte)} von {l.von} Punkten</b> in {de((l.sekunden / 60).toFixed(1))} Minuten{l.status !== 'fertig' && <small class="ab">{status[l.status]}{l.grund ? `: ${l.grund}` : ''}</small>}</div>) : 'nicht getestet'}</td>)}</tr>)}</tbody></table></div>)}</>
+: <p class="off"><b>Noch keine Ergebnisse.</b> Die Teamaufgaben sind fertig vorbereitet. Sobald die ersten Modelle getestet sind, stehen die Ergebnisse hier.</p>}
+</div></section>
+
+<section class="w" id="messung"><div class="in"><h2>So messen wir</h2><div class="g">
+<div><h3>Gleicher Computer</h3><p>Alle Modelle laufen lokal auf demselben Mac Studio mit M4 Max und 64 GB. Auf anderen Computern bleibt die Aufgabe gleich, aber die Dauer ändert sich.</p></div>
+<div><h3>Gleicher Agent</h3><p>Jedes Modell arbeitet im Hermes Agent mit denselben Werkzeugen und einem Kontextfenster von 65.536 Token. Es liest Dateien, schreibt Dateien und führt Befehle aus.</p></div>
+<div><h3>Jeder Durchlauf beginnt neu</h3><p>Das Modell bekommt jedes Mal einen frischen Ordner und sieht nichts aus früheren Durchläufen.</p></div>
+<div><h3>Dauer</h3><p>„Minuten für alle Aufgaben“ ist die Summe der sechs mittleren Zeiten, nicht die Zeit für alle 18 Durchläufe.</p></div>
+<div><h3>Schreibtempo</h3><p>Token pro Sekunde messen wir direkt am Modell, ohne den Agenten. Ein Token ist ein Wortstück. Ab etwa 20 wirkt die Ausgabe flüssig.</p></div>
+<div><h3>Was der Test nicht zeigt</h3><p>Sechs Aufgaben sind eine Stichprobe. Texte schreiben, programmieren und Gespräche testen wir nicht. Alle Dateien sind erfunden und auf Deutsch.</p></div>
+</div><p style="margin-top:26px">Aufgaben, Musterlösungen und Prüfskripte liegen offen auf <a href="https://github.com/kiwissenorg/hermes-agent-benchmark/tree/main/testpaket">GitHub</a>. Du kannst jeden Test selbst nachstellen.</p></div></section>
+</main>
+<footer><div class="in"><p>Ein Projekt von KI-Bots.org. Unabhängig von Nous Research, dem Hersteller des Hermes Agent.</p><p><a href="https://ki-bots.org/kontakt/">Kontakt</a> · <a href="https://ki-bots.org/impressum/">Impressum</a> · <a href="https://ki-bots.org/datenschutz/">Datenschutz</a></p></div></footer>
+<script is:inline>{
+const f=document.getElementById('fi'),zeig=()=>{const s=f.querySelector(':checked').value;document.querySelectorAll('[data-s]').forEach(a=>a.hidden=!!s&&a.dataset.s!==s)};
+f.addEventListener('change',zeig);zeig();
+}</script></body></html>
