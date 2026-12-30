@@ -19,10 +19,21 @@ const was = {
   T2: 'Das Team berechnet, was jedes Angebot wirklich kostet, prüft die Anforderungen und gibt eine Empfehlung ab.',
 };
 const einzel = aufgaben.map((a, i) => ({ ...a, zeit: limit[a.stufe], ja: runde.filter((m) => m.st[i] === 'ja').map((m) => m.n) }));
-const alle = [...einzel, ...teamaufgaben];
+const alle = [...einzel, ...teamaufgaben.map((a) => ({ ...a, zeit: 45 }))];
 
 // Teamergebnisse: je Modell, Aufgabe und Art alle Läufe. Abgebrochene Läufe bleiben sichtbar.
 const status = { zeitlimit: 'Zeitlimit erreicht', abgebrochen: 'abgebrochen' };
+const minuten = (l) => l.minuten ?? l.sekunden / 60;
+const mitte = (x) => { const s = [...x].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const voll = (ls) => `${ls.filter((l) => l.punkte === l.von).length} von ${ls.length}`;
+// Ein Satz je Modell, nur wenn beide Arten bei beiden Aufgaben gleich oft gelaufen sind
+const fazit = (modell) => {
+  const von = (art, id) => team.laeufe.filter((l) => l.modell === modell && l.art === art && (!id || l.aufgabe === id));
+  if (teamaufgaben.some((a) => !von('team', a.id).length || von('team', a.id).length !== von('einzel', a.id).length)) return '';
+  const dauer = (art) => teamaufgaben.reduce((s, a) => s + mitte(von(art, a.id).map(minuten)), 0);
+  return `Als Team erreicht das Modell in ${voll(von('team'))} Läufen die volle Punktzahl, allein in ${voll(von('einzel'))}. Für beide Aufgaben zusammen braucht das Team im Mittel ${de(dauer('team').toFixed(1))} Minuten, der einzelne Agent ${de(dauer('einzel').toFixed(1))} Minuten.`;
+};
+const teilaufgaben = (l) => Object.values(l.teilaufgaben ?? {}).reduce((s, n) => s + n, 0);
 const teamModelle = [...new Set(team.laeufe.map((l) => l.modell))].map((modell) => ({
   modell,
   zeilen: teamaufgaben.map((a) => ({ titel: a.titel, ...Object.fromEntries(['team', 'einzel'].map((art) => [art, team.laeufe.filter((l) => l.modell === modell && l.aufgabe === a.id && l.art === art)])) })),
@@ -83,7 +94,7 @@ footer{padding-block:24px;font-size:15px}
 <div><h3>Zeitlimit</h3><p>Ist die Zeit abgelaufen, endet der Durchlauf. Gewertet wird, was bis dahin gespeichert ist.</p></div>
 </div></div></section>
 
-<section id="team"><div class="in"><h2>So arbeitet das Team</h2><p>Alle vier Agenten nutzen dasselbe Modell. Jeder hat eine eigene Rolle und kennt nur, was die Teamleitung ihm mitgibt.</p><div class="g">
+<section id="team"><div class="in"><h2>So arbeitet das Team</h2><p>Alle vier Agenten nutzen dasselbe Modell. Jeder hat eine eigene Rolle. Die Mitglieder kennen den Gesamtauftrag nicht, sie bekommen nur ihre Teilaufgabe und den Ordner mit den Dateien. Je Aufgabe gibt es drei Durchläufe mit höchstens 45 Minuten.</p><div class="g">
 <div><h3>Teamleitung</h3><p>Zerlegt den Auftrag, vergibt Teilaufgaben, lässt das Ergebnis prüfen und liefert die fertige Datei.</p></div>
 <div><h3>Buchhaltung</h3><p>Liest Rechnungen, Kontoauszüge und Tabellen, gleicht sie ab und rechnet.</p></div>
 <div><h3>Recherche</h3><p>Stellt Fakten aus den Unterlagen zusammen und nennt zu jeder Angabe die Datei.</p></div>
@@ -91,7 +102,7 @@ footer{padding-block:24px;font-size:15px}
 <div><h3>Team gegen Einzelagent</h3><p>Dasselbe Modell löst jede Teamaufgabe auch allein. So zeigt sich, ob ein Team genauer arbeitet und wie viel länger es braucht.</p></div>
 </div>
 {teamModelle.length ? <><h2 style="margin-top:38px" id="teamergebnisse">Ergebnisse der Teamaufgaben</h2><p>Getestet am {team.getestet.split('-').reverse().join('.')}. {teamModelle.length === 1 ? `Bisher ist nur ${teamModelle[0].modell} getestet, ein Vergleich zwischen Modellen ist noch nicht möglich.` : `${teamModelle.length} Modelle sind getestet.`}</p>
-{teamModelle.map((m) => <div class="sc"><table><caption>{m.modell}</caption><thead><tr><th>Aufgabe</th><th>Als Team</th><th>Als einzelner Agent</th></tr></thead><tbody>{m.zeilen.map((z) => <tr><td><b>{z.titel}</b></td>{['team', 'einzel'].map((art) => <td data-l={art === 'team' ? 'Als Team' : 'Als einzelner Agent'}>{z[art].length ? z[art].map((l) => <div><b>{de(l.punkte)} von {l.von} Punkten</b> in {de((l.sekunden / 60).toFixed(1))} Minuten{l.status !== 'fertig' && <small class="ab">{status[l.status]}{l.grund ? `: ${l.grund}` : ''}</small>}</div>) : 'nicht getestet'}</td>)}</tr>)}</tbody></table></div>)}</>
+{teamModelle.map((m) => <><p style="margin-top:14px;max-width:68ch">{fazit(m.modell)}</p><div class="sc"><table><caption>{m.modell}</caption><thead><tr><th>Aufgabe</th><th>Als Team</th><th>Als einzelner Agent</th></tr></thead><tbody>{m.zeilen.map((z) => <tr><td><b>{z.titel}</b></td>{['team', 'einzel'].map((art) => <td data-l={art === 'team' ? 'Als Team' : 'Als einzelner Agent'}>{z[art].length ? z[art].map((l) => <div><b>{de(l.punkte)} von {l.von} Punkten</b> in {de(minuten(l).toFixed(1))} Minuten{(l.status !== 'fertig' || l.grund) && <small class="ab">{[status[l.status], l.grund].filter(Boolean).join(': ')}</small>}{teilaufgaben(l) > 0 && <small>{teilaufgaben(l)} Teilaufgaben vergeben</small>}</div>) : 'nicht getestet'}</td>)}</tr>)}</tbody></table></div></>)}<p style="margin-top:14px">Jede Zeile in der Tabelle ist ein Durchlauf. Im Mittel heißt: die mittlere der drei Zeiten je Aufgabe. Drei Durchläufe zeigen eine Richtung, sind aber noch kein sicherer Beleg.</p></>
 : <p class="off"><b>Noch keine Ergebnisse.</b> Die Teamaufgaben sind fertig vorbereitet. Sobald die ersten Modelle getestet sind, stehen die Ergebnisse hier.</p>}
 </div></section>
 

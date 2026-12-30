@@ -2,7 +2,7 @@
 
 Welche lokalen KI-Modelle erledigen Büroaufgaben im Hermes Agent, und welches passt auf den eigenen Computer? Jedes Modell durchläuft dieselben sechs deutschen Aufgaben mit zusammen 100 Punkten, immer auf demselben Mac Studio (M4 Max, 64 GB). Nach den lokalen Modellen folgen kommerzielle Modelle mit denselben Aufgaben.
 
-**Stand 29.12.2026:** Die erste Runde mit zwölf lokalen Modellen ist gemessen. Die Webseite zeigt die Ergebnisse als Vorschau. Die Speicherwerte sind vorläufig und werden mit gefülltem Kontextfenster neu gemessen.
+**Stand 30.12.2026:** Die erste Runde mit zwölf lokalen Modellen ist gemessen. Die zwei Teamaufgaben hat bisher nur Muse Glimmer 1.5 30B durchlaufen. Die Webseite zeigt die Ergebnisse als Vorschau. Die Speicherwerte sind vorläufig und werden mit gefülltem Kontextfenster neu gemessen.
 
 Webseite: https://benchmark.ki-bots.org
 
