@@ -13,7 +13,7 @@ Webseite: https://benchmark.ki-bots.org
 - `testpaket/`: Aufgaben, Musterlösungen, Prüfskript und Startskript
 - `testpaket/team/`: zwei Teamaufgaben mit Rollenbeschreibungen, Musterlösungen und Prüfskript. `team.py` lässt ein Modell beide Aufgaben je dreimal als Team und als einzelner Agent lösen
 - `wordpress/kibots-bewertungen/`: WordPress-Erweiterung für ki-bots.org. Sie nimmt Bewertungen von der Webseite an und gibt nur freigegebene aus. Neue Bewertungen stehen in WordPress unter „Bewertungen“ und erscheinen nach einem Klick auf „Freigeben“
-- `webseite/`: die Webseite, gebaut mit Astro. Die Ergebnisse der ersten Runde stehen in `webseite/src/daten/runde1.json`, die der Teamaufgaben in `webseite/src/daten/team1.json`. Die Seite `/tests/` erklärt alle Aufgaben, die Punkte und die Messung
+- `webseite/`: die Webseite, gebaut mit Astro. Die Ergebnisse der ersten Runde stehen in `webseite/src/daten/runde1.json`, die der Teamaufgaben in `webseite/src/daten/team1.json`. Das Feld `sw` nennt die Software, mit der getestet wurde. Jede neue Software bekommt oben auf der Startseite von selbst einen Filter. Die Seite `/tests/` erklärt alle Aufgaben, die Punkte und die Messung
 
 ## Testen auf dem Mac Studio
 

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: KI-Bots Bewertungen
  * Description: User bewerten ohne Anmeldung die Modelle des Hermes Agent Benchmark. Jede Bewertung erscheint erst nach Freigabe auf benchmark.ki-bots.org.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Requires at least: 6.4
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
@@ -101,8 +101,11 @@ function kbb_einreichen( WP_REST_Request $anfrage ) {
 	if ( ! isset( $modelle[ $modell ] ) || $sterne < 1 || $sterne > 5 || ! in_array( $computer, KBB_COMPUTER, true ) ) {
 		return $fehler( 'Bitte wähle Sterne und Computer.' );
 	}
+	if ( '' === $name || '' === $text ) {
+		return $fehler( 'Bitte gib einen Nickname und eine Rückmeldung ein.' );
+	}
 	if ( mb_strlen( $name ) > 40 || mb_strlen( $zweck ) > 100 || mb_strlen( $text ) > 2000 ) {
-		return $fehler( 'Ein Text ist zu lang. Erlaubt sind 40 Zeichen beim Namen, 100 beim Einsatzzweck und 2.000 beim Kommentar.' );
+		return $fehler( 'Ein Text ist zu lang. Erlaubt sind 40 Zeichen beim Nickname, 100 beim Einsatzzweck und 2.000 bei der Rückmeldung.' );
 	}
 	// Die Internetadresse wird nur als Prüfsumme und höchstens eine Stunde gespeichert.
 	$sperre = 'kbb_' . substr( wp_hash( $_SERVER['REMOTE_ADDR'] ?? '' ), 0, 20 );
@@ -127,7 +130,7 @@ function kbb_einreichen( WP_REST_Request $anfrage ) {
 		wp_mail(
 			get_option( 'admin_email' ),
 			'Neue Bewertung zu ' . $modelle[ $modell ],
-			( $name ? $name : 'Anonym' ) . " gibt $sterne von 5 Sternen.\nComputer: $computer\nEinsatzzweck: " . ( $zweck ? $zweck : 'keine Angabe' ) . "\n\n" . ( $text ? $text : 'Kein Kommentar' ) . "\n\nPrüfen und freigeben: " . admin_url( 'edit.php?post_status=pending&post_type=' . KBB_TYP )
+			"$name gibt $sterne von 5 Sternen.\nComputer: $computer\nEinsatzzweck: " . ( $zweck ? $zweck : 'keine Angabe' ) . "\n\n" . $text . "\n\nPrüfen und freigeben: " . admin_url( 'edit.php?post_status=pending&post_type=' . KBB_TYP )
 		);
 	}
 	return new WP_REST_Response( array( 'ok' => true ), 201 );
@@ -168,7 +171,7 @@ add_action( 'rest_api_init', function () {
 
 /* Übersicht im Adminbereich: alles auf einen Blick, Freigabe mit einem Klick. */
 add_filter( 'manage_' . KBB_TYP . '_posts_columns', function () {
-	return array( 'cb' => '<input type="checkbox">', 'title' => 'Modell und Sterne', 'kbb_text' => 'Kommentar', 'kbb_zweck' => 'Einsatzzweck', 'kbb_computer' => 'Computer', 'kbb_name' => 'Name', 'date' => 'Datum' );
+	return array( 'cb' => '<input type="checkbox">', 'title' => 'Modell und Sterne', 'kbb_text' => 'Rückmeldung', 'kbb_zweck' => 'Einsatzzweck', 'kbb_computer' => 'Computer', 'kbb_name' => 'Nickname', 'date' => 'Datum' );
 } );
 add_action( 'manage_' . KBB_TYP . '_posts_custom_column', function ( $spalte, $id ) {
 	if ( 'kbb_text' === $spalte ) {
